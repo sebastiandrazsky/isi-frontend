@@ -44,10 +44,8 @@ export const metadata: Metadata = {
   },
 };
 
-// ─── EU aggregate derivation ────────────────────────────────────────
-// Uses backend isi.statistics for mean/min/max. Backend array order
-// is canonical (descending by isi_composite). No defensive re-sort.
-// Only median and stdDev are derived client-side (not provided by backend).
+// Mean, min and max come from backend isi.statistics. The backend does not
+// provide median or std dev, so those two are computed here.
 
 function computeEUAggregate(
   countries: ISICompositeCountry[],
@@ -60,7 +58,6 @@ function computeEUAggregate(
   const median = computeMedian(composites);
   const stdDev = computeStdDev(composites);
 
-  // Per-axis aggregates
   const axisMeans: Record<string, { sum: number; count: number; scores: number[] }> = {};
   for (const [slug, field] of Object.entries(AXIS_FIELD_MAP)) {
     axisMeans[slug] = { sum: 0, count: 0, scores: [] };
@@ -83,7 +80,7 @@ function computeEUAggregate(
     stdDev: data.scores.length > 0 ? computeStdDev(data.scores) : null,
   }));
 
-  // Distribution buckets — use backend classification directly
+  // Bucket by the backend's classification rather than re-deriving it from scores
   const distribution = {
     highly: scored.filter((c) => c.classification === "highly_concentrated").length,
     moderately: scored.filter((c) => c.classification === "moderately_concentrated").length,
@@ -101,7 +98,7 @@ function computeEUAggregate(
     classification: classifyScore(statistics.mean),
     axisAggregates,
     distribution,
-    // Backend order is canonical (descending by composite) — no re-sort
+    // The backend already sorts countries by isi_composite, descending
     ranked: scored,
   };
 }
@@ -174,7 +171,6 @@ export default async function EU27Page() {
         }}
       />
         <main className="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-16">
-        {/* ── Header ── */}
         <div className="max-w-3xl pt-10">
           <Link href="/" className="inline-flex items-center min-h-[44px] text-[13px] text-text-tertiary hover:text-text-primary sm:min-h-0">
             ← Back to Overview
@@ -189,7 +185,6 @@ export default async function EU27Page() {
           </p>
         </div>
 
-        {/* ── Bloc Composite KPIs ── */}
         <section className="mt-10">
           <h2 className="text-[10px] font-medium uppercase tracking-[0.14em] text-text-quaternary">
             Bloc-Level Statistics
@@ -229,7 +224,6 @@ export default async function EU27Page() {
           </div>
         </section>
 
-        {/* ── Classification Distribution ── */}
         <section className="mt-12">
           <h2 className="font-serif text-[22px] font-semibold tracking-tight text-text-primary sm:text-[26px]">
             Classification Distribution
@@ -254,7 +248,6 @@ export default async function EU27Page() {
           </div>
         </section>
 
-        {/* ── Composite Distribution Histogram ── */}
         <section className="mt-12">
           <h2 className="font-serif text-[22px] font-semibold tracking-tight text-text-primary sm:text-[26px]">
             Composite Score Distribution
@@ -273,7 +266,6 @@ export default async function EU27Page() {
           </div>
         </section>
 
-        {/* ── Cross-Country Variance Decomposition ── */}
         <section className="mt-12">
           <h2 className="font-serif text-[22px] font-semibold tracking-tight text-text-primary sm:text-[26px]">
             Variance Decomposition
@@ -286,7 +278,6 @@ export default async function EU27Page() {
           </div>
         </section>
 
-        {/* ── Axis-Level Bloc Aggregates ── */}
         <section className="mt-14 content-auto">
           <h2 className="font-serif text-[22px] font-semibold tracking-tight text-text-primary sm:text-[26px]">
             Axis-Level Aggregates
@@ -295,7 +286,6 @@ export default async function EU27Page() {
             Mean concentration scores across the EU-27 cohort for each strategic axis.
           </p>
           <div className="mt-6 overflow-x-auto">
-            {/* ── Mobile card list (< md) ── */}
             <div className="space-y-2 md:hidden">
               {eu.axisAggregates
                 .filter((a) => a.mean !== null)
@@ -332,7 +322,6 @@ export default async function EU27Page() {
                 ))}
             </div>
 
-            {/* ── Desktop table (≥ md) ── */}
             <table className="hidden md:table min-w-full text-[14px]">
               <thead>
                 <tr className="border-b-2 border-accent text-[11px] uppercase tracking-[0.1em] text-text-quaternary">
@@ -390,7 +379,6 @@ export default async function EU27Page() {
           </div>
         </section>
 
-        {/* ── Member State Rankings ── */}
         <section className="mt-14 content-auto">
           <h2 className="font-serif text-[22px] font-semibold tracking-tight text-text-primary sm:text-[26px]">
             Member State Rankings
@@ -399,7 +387,6 @@ export default async function EU27Page() {
             All EU-27 cohort countries ranked by composite ISI score, with deviation from cohort mean.
           </p>
           <div className="mt-6 overflow-x-auto">
-            {/* ── Mobile card list (< md) ── */}
             <div className="space-y-2 md:hidden">
               {eu.ranked.map((c, i) => {
                 const composite = c.isi_composite as number;
@@ -440,7 +427,6 @@ export default async function EU27Page() {
               })}
             </div>
 
-            {/* ── Desktop table (≥ md) ── */}
             <table className="hidden md:table min-w-full text-[14px]">
               <thead>
                 <tr className="border-b-2 border-accent text-[11px] uppercase tracking-[0.1em] text-text-quaternary">
@@ -500,7 +486,6 @@ export default async function EU27Page() {
           </div>
         </section>
 
-        {/* ── Methodological Note ── */}
         <section className="mt-14 mb-16 border-l-2 border-l-border-secondary py-4 pl-5 pr-6">
           <h3 className="text-[10px] font-medium uppercase tracking-[0.14em] text-text-quaternary">
             Methodological Note

@@ -146,7 +146,6 @@ export default async function CountryPage({ params }: PageProps) {
         }}
       />
       <main className="mx-auto max-w-[1400px] px-4 pb-16 sm:px-6 lg:px-16">
-        {/* ── Breadcrumb ── */}
         <div className="pt-6 sm:pt-10">
           <Breadcrumbs
             items={[
@@ -156,7 +155,6 @@ export default async function CountryPage({ params }: PageProps) {
           />
         </div>
 
-        {/* ── Country Header + Mode Toggle + Views (client) ── */}
         <CountryView
           country={country}
           isi={isi}
@@ -168,19 +166,16 @@ export default async function CountryPage({ params }: PageProps) {
           compositeMean={compositeMean}
         />
 
-        {/* ── Per-Axis Details (always visible) ── */}
         <div className="mt-10 mb-16 space-y-3">
           {country.axes.map((axis) => (
             <AxisSection key={axis.axis_id} axis={axis} />
           ))}
         </div>
 
-        {/* ── Historical Timeline (only when multiple years) ── */}
         {history && history.years.length > 1 && (
           <HistorySection history={history} />
         )}
 
-        {/* ── Citation ── */}
         <div className="mt-10 mb-16">
           <CitationFooter compact />
         </div>
@@ -188,8 +183,6 @@ export default async function CountryPage({ params }: PageProps) {
     </div>
   );
 }
-
-// ─── Axis Section Sub-Component ────────────────────────────────────
 
 function AxisSection({ axis }: { axis: CountryAxisDetail }) {
   return (
@@ -222,7 +215,6 @@ function AxisSection({ axis }: { axis: CountryAxisDetail }) {
       </div>
 
       <div className="px-4 py-4 space-y-4 sm:px-5">
-        {/* Audit breakdown */}
         {axis.audit && (() => {
           const entries = Object.entries(axis.audit).filter(
             ([, val]) => val !== null && val !== undefined && val !== ""
@@ -256,7 +248,6 @@ function AxisSection({ axis }: { axis: CountryAxisDetail }) {
           );
         })()}
 
-        {/* Channels with partners */}
         {axis.channels && axis.channels.length > 0 && (
           <div>
             <h4 className="text-[11px] font-medium uppercase tracking-[0.12em] text-text-quaternary">
@@ -270,7 +261,6 @@ function AxisSection({ axis }: { axis: CountryAxisDetail }) {
           </div>
         )}
 
-        {/* Fuel concentrations (axis-specific) */}
         {axis.fuel_concentrations && (
           <div>
             <h4 className="text-[11px] font-medium uppercase tracking-[0.12em] text-text-quaternary">
@@ -294,7 +284,6 @@ function AxisSection({ axis }: { axis: CountryAxisDetail }) {
           </div>
         )}
 
-        {/* Warnings */}
         {axis.warnings.length > 0 && (
           <div>
             <h4 className="text-[11px] font-medium uppercase tracking-[0.12em] text-text-quaternary">
@@ -330,8 +319,6 @@ function AxisSection({ axis }: { axis: CountryAxisDetail }) {
   );
 }
 
-// ─── Channel Block Sub-Component ───────────────────────────────────
-
 function ChannelBlock({ channel }: { channel: ChannelDetail }) {
   const citation = resolveSourceCitation(channel.source);
   return (
@@ -353,7 +340,6 @@ function ChannelBlock({ channel }: { channel: ChannelDetail }) {
         )}
       </p>
 
-      {/* Top partners */}
       {(() => {
         const validPartners = (channel.top_partners ?? []).filter(
           (p) => !isAggregatePartner(p.partner)
@@ -385,7 +371,6 @@ function ChannelBlock({ channel }: { channel: ChannelDetail }) {
                 </div>
               ))}
             </div>
-            {/* Supplier breakdown stacked bar */}
             <div className="mt-3">
               <SupplierBreakdownChart
                 suppliers={validPartners.map((p) => ({
@@ -399,7 +384,6 @@ function ChannelBlock({ channel }: { channel: ChannelDetail }) {
         );
       })()}
 
-      {/* Subcategories */}
       {channel.subcategories && channel.subcategories.length > 0 && (
         <div className="mt-2">
           <p className="text-[11px] font-medium text-text-quaternary">Subcategories</p>
@@ -438,8 +422,6 @@ function ChannelBlock({ channel }: { channel: ChannelDetail }) {
   );
 }
 
-// ─── History Section Sub-Component ─────────────────────────────────
-
 function HistorySection({ history }: { history: CountryHistory }) {
   return (
     <section className="mt-14 mb-16">
@@ -454,12 +436,10 @@ function HistorySection({ history }: { history: CountryHistory }) {
         Methodology version: {history.methodology_version}
       </p>
 
-      {/* ── Trend Chart (visual) ── */}
       <div className="mt-6">
         <TrendChart history={history} />
       </div>
 
-      {/* ── Data Table ── */}
       <div className="mt-6 overflow-x-auto">
         <table className="min-w-full text-[14px]">
           <thead>

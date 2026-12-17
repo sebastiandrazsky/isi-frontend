@@ -7,7 +7,6 @@ export const contentType = "image/png";
 
 const API = process.env.NEXT_PUBLIC_API_URL ?? "https://isi-backend-production.up.railway.app";
 
-/** Classification label and color */
 function classInfo(c: string | null): { label: string; color: string; bg: string } {
   switch (c) {
     case "highly_concentrated":
@@ -43,7 +42,7 @@ export default async function Image({ params }: { params: { code: string } }) {
       axisTotal = data.axes_required ?? 0;
     }
   } catch {
-    // fallback to code-only display
+    // Backend unavailable: render with the country code only.
   }
 
   const cls = classInfo(classification);
@@ -62,7 +61,6 @@ export default async function Image({ params }: { params: { code: string } }) {
           fontFamily: "system-ui, sans-serif",
         }}
       >
-        {/* Top — Title */}
         <div style={{ display: "flex", flexDirection: "column" }}>
           <div
             style={{
@@ -105,7 +103,6 @@ export default async function Image({ params }: { params: { code: string } }) {
           </span>
         </div>
 
-        {/* Bottom — Score Card Row */}
         <div
           style={{
             display: "flex",
@@ -113,7 +110,6 @@ export default async function Image({ params }: { params: { code: string } }) {
             alignItems: "flex-end",
           }}
         >
-          {/* Composite Score */}
           <div
             style={{
               display: "flex",
@@ -148,7 +144,6 @@ export default async function Image({ params }: { params: { code: string } }) {
             </span>
           </div>
 
-          {/* Classification Badge */}
           <div
             style={{
               display: "flex",
@@ -185,7 +180,6 @@ export default async function Image({ params }: { params: { code: string } }) {
             </span>
           </div>
 
-          {/* Axes */}
           <div
             style={{
               display: "flex",

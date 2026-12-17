@@ -2,7 +2,7 @@ import { z } from "zod";
 
 export const runtime = "nodejs";
 
-const MAX_BODY_SIZE = 4096; // 4 KB — scenario payloads are tiny
+const MAX_BODY_SIZE = 4096; // 4 KB; scenario payloads are tiny
 
 const ScenarioRequestSchema = z.object({
   country: z.string().length(2).toUpperCase(),
@@ -27,7 +27,6 @@ export async function POST(req: Request) {
   }
 
   try {
-    // Read and validate request body with size limit
     const text = await req.text();
     if (text.length > MAX_BODY_SIZE) {
       return new Response(JSON.stringify({ error: "Request body too large" }), {

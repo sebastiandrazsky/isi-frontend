@@ -3,10 +3,8 @@
 import { useEffect, useRef } from "react";
 
 /**
- * useScrollReveal — IntersectionObserver-powered section reveal.
- *
- * Adds `.visible` to elements with `.fade-in` class when they enter
- * the viewport. Unobserves after triggering (one-shot).
+ * Adds `.visible` to `.fade-in` elements (the ref'd element and its
+ * descendants) when they enter the viewport, then stops observing them.
  *
  * Usage:
  *   const containerRef = useScrollReveal();
@@ -30,7 +28,6 @@ export function useScrollReveal<T extends HTMLElement = HTMLElement>(
 
     // Respect reduced motion
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      // Immediately show everything
       el.querySelectorAll(".fade-in").forEach((child) => {
         child.classList.add("visible");
       });
@@ -56,12 +53,10 @@ export function useScrollReveal<T extends HTMLElement = HTMLElement>(
       },
     );
 
-    // Observe the element itself if it has fade-in
     if (el.classList.contains("fade-in")) {
       observer.observe(el);
     }
 
-    // Observe all children with fade-in
     el.querySelectorAll(".fade-in").forEach((child) => {
       observer.observe(child);
     });
@@ -73,8 +68,7 @@ export function useScrollReveal<T extends HTMLElement = HTMLElement>(
 }
 
 /**
- * useScrollRevealAll — observes all `.fade-in` elements within a container.
- * Call once at the page level to activate all reveals.
+ * Reveals every `.fade-in` element in the document. Call once per page.
  */
 export function useScrollRevealAll() {
   useEffect(() => {

@@ -1,36 +1,21 @@
-// ============================================================================
-// ISI Frontend — Policy Scenario Preset Registry
-// ============================================================================
-// Predefined geopolitical shock scenarios for the scenario simulation engine.
-// Each preset maps to axis adjustments within the [-0.20, +0.20] bounds
-// enforced by scenarioValidation.ts.
-//
-// These presets are referenced by academic and policy publications.
-// URLs encode preset ID: /scenario?preset=russian-gas-disruption&country=DE
-// ============================================================================
+// Geopolitical shock presets for the scenario simulator. Adjustments must stay
+// within the [-0.20, +0.20] bounds enforced by scenarioValidation.ts.
 
 import type { AxisSlug } from "./axisRegistry";
-
-// ─── Types ──────────────────────────────────────────────────────────
 
 export interface ScenarioPreset {
   /** URL-safe identifier (kebab-case) */
   id: string;
-  /** Full display label */
   label: string;
   /** Compact label for pills/chips (max ~20 chars) */
   shortLabel: string;
-  /** 1–2 sentence description of the geopolitical scenario */
+  /** One or two sentences. */
   description: string;
-  /** Academic or policy citation supporting the scenario */
   citation: string;
-  /** Thematic category for grouping */
   category: "energy" | "trade" | "security" | "technology" | "financial";
   /** Axis adjustments (UI slugs → signed floats in [-0.20, +0.20]) */
   adjustments: Partial<Record<AxisSlug, number>>;
 }
-
-// ─── Registry ───────────────────────────────────────────────────────
 
 export const SCENARIO_PRESETS: ScenarioPreset[] = [
   {
@@ -112,14 +97,10 @@ export const SCENARIO_PRESETS: ScenarioPreset[] = [
   },
 ];
 
-// ─── Lookup Functions ───────────────────────────────────────────────
-
-/** Find a preset by its URL-safe ID. */
 export function getPresetById(id: string): ScenarioPreset | undefined {
   return SCENARIO_PRESETS.find((p) => p.id === id);
 }
 
-/** Filter presets by thematic category. */
 export function getPresetsByCategory(
   category: ScenarioPreset["category"],
 ): ScenarioPreset[] {

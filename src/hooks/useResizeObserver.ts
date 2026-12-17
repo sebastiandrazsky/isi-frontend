@@ -2,19 +2,6 @@
 
 import { useEffect, useRef, useState, useCallback } from "react";
 
-// ============================================================================
-// useResizeObserver — Fail-safe responsive dimension tracking
-// ============================================================================
-//
-// Tracks content-box dimensions via ResizeObserver with:
-// - SSR-safe guard (no ResizeObserver in Node)
-// - Non-zero fallback dimensions to prevent zero-size SVG
-// - Stable state updates (only fires when dimensions actually change)
-// - Cleanup on unmount
-// - rAF batching to avoid layout thrash
-//
-// ============================================================================
-
 interface Dimensions {
   readonly width: number;
   readonly height: number;
@@ -23,16 +10,13 @@ interface Dimensions {
 const FALLBACK: Dimensions = { width: 960, height: 540 } as const;
 
 /**
- * Observe the content-box size of a referenced HTML element.
+ * Track an element's size with ResizeObserver.
  *
- * @returns `[ref, dimensions]` — attach `ref` to a container,
- *          `dimensions` gives its live `{ width, height }`.
+ * @returns `[ref, dimensions]`. Attach `ref` to the container.
  *
- * Guarantees:
- * - Returns non-zero dimensions from the first render (fallback).
- * - Only updates React state when width or height actually changes.
- * - Disconnects observer on unmount.
- * - Does nothing on the server.
+ * Starts from a non-zero fallback so SVGs never render at zero size, only
+ * updates state when the size changes, batches measurements with rAF to
+ * avoid layout thrash, and does nothing on the server.
  */
 export function useResizeObserver<
   T extends HTMLElement = HTMLDivElement,
@@ -59,7 +43,6 @@ export function useResizeObserver<
     if (!el) return;
     if (typeof ResizeObserver === "undefined") return;
 
-    // Measure immediately
     measure();
 
     const observer = new ResizeObserver(() => {

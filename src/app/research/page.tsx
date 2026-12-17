@@ -83,7 +83,6 @@ export default function ResearchPage() {
 
   const baseUrl = "https://isi.internationalsovereignty.org";
 
-  // Centralised structured data — Entity C + Entity D per paper
   const seriesJsonLd = paperSeriesJsonLd();
   const articlesJsonLd = PAPERS.map((paper) => scholarlyArticleJsonLd(paper));
 
@@ -123,7 +122,6 @@ export default function ResearchPage() {
       )}
 
       <main className="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-16">
-        {/* ── Header ── */}
         <div className="max-w-3xl pt-10">
           <Link
             href="/"
@@ -142,7 +140,6 @@ export default function ResearchPage() {
           </p>
         </div>
 
-        {/* ── Series overview ── */}
         <section className="mt-10 rounded-md border border-border-primary bg-surface-tertiary p-5 sm:p-6">
           <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
             <div>
@@ -188,7 +185,6 @@ export default function ResearchPage() {
           </div>
         </section>
 
-        {/* ── Paper list ── */}
         <section className="mt-12 space-y-8">
           {papersWithInfo.map(({ paper, fileInfos }) => (
             <PaperCard
@@ -199,7 +195,7 @@ export default function ResearchPage() {
           ))}
         </section>
 
-        {/* ── AI-Summary Microdata (machine-readable per-paper) ── */}
+        {/* Visually hidden schema.org microdata for each paper, for crawlers */}
         <section className="sr-only" aria-hidden="true">
           {PAPERS.map((paper) => (
             <article
@@ -245,7 +241,6 @@ export default function ResearchPage() {
           ))}
         </section>
 
-        {/* ── Archival Record ── */}
         <section className="mt-10 rounded-md border border-border-primary bg-surface-tertiary p-5 sm:p-6">
           <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-text-quaternary">
             Archival Record
@@ -265,7 +260,6 @@ export default function ResearchPage() {
           </p>
         </section>
 
-        {/* ── Institutional footer ── */}
         <footer className="mt-8 border-t border-border-primary pb-20 pt-6">
           <p className="text-center text-[12px] leading-relaxed text-text-quaternary">
             For general background on sovereignty, see:{" "}

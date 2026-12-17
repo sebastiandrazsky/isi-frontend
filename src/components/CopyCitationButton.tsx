@@ -14,7 +14,7 @@ export function CopyCitationButton() {
       await navigator.clipboard.writeText(text.trim());
       toast("Citation copied to clipboard");
     } catch {
-      // Fallback for older browsers
+      // Clipboard API missing or blocked: select the text for a manual copy
       const range = document.createRange();
       range.selectNodeContents(el);
       const sel = window.getSelection();

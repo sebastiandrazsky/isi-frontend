@@ -1,11 +1,5 @@
-// ============================================================================
-// /api/data/isi — ISI dataset endpoint with format negotiation
-// ============================================================================
-// Supports JSON and CSV output via Accept header or ?format= query param.
-// Optionally filters by year via ?year= param.
-//
-// This is the primary machine-readable dataset endpoint for researchers.
-// ============================================================================
+// Full ISI dataset for researchers, as JSON or CSV chosen by ?format= or the
+// Accept header.
 
 import { fetchISI } from "@/lib/api";
 import { discoverAxisFieldKeys } from "@/lib/format";
@@ -66,7 +60,6 @@ export async function GET(request: Request) {
       });
     }
 
-    // JSON response (default)
     const dataset = {
       metadata: {
         name: "International Sovereignty Index (ISI)",

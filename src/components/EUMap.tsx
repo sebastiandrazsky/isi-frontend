@@ -17,24 +17,9 @@ import {
   LEGEND_ITEMS,
 } from "@/lib/mapClassification";
 
-// ============================================================================
-// EUMap — EU-27 Choropleth (High-Accuracy, High-Performance)
-// ============================================================================
-//
-// PERFORMANCE DESIGN:
-// • Path strings are pre-computed in useMemo — never recomputed during hover
-// • No SVG filters (feDropShadow) — they force per-frame GPU rasterisation
-// • Mouse events throttled to one update per animation frame
-// • Hover state stored in a ref AND state to avoid stale closures
-// • Hover overlay path is pre-computed in a Map for O(1) lookup
-// • CSS opacity uses will-change for GPU compositing
-// • Tooltip positioned with transform (composited, no layout thrash)
-//
-// ACCURACY: Natural Earth 10m source, quantile 0.20 simplification,
-// ~7K coordinate points for crisp coastlines at any zoom.
-// ============================================================================
-
-// ─── Types ──────────────────────────────────────────────────────────
+// EU-27 choropleth. Geometry comes from public/eu27.topo.json, built by
+// scripts/generate-eu27-topo.mjs from Natural Earth 10m and simplified at
+// quantile 0.20 (about 7K points).
 
 interface EUMapProps {
   readonly countries: readonly ISICompositeCountry[];
@@ -59,8 +44,8 @@ interface CountryProps {
 interface PrecomputedCountry {
   iso: string;
   name: string;
-  d: string;           // SVG path string — computed once
-  fill: string;        // Choropleth colour
+  d: string; // SVG path data
+  fill: string;
   score: number | null;
   feature: GeoJSON.Feature;
 }
@@ -69,7 +54,6 @@ type EUTopology = Topology<{
   [key: string]: GeometryCollection<CountryProps>;
 }>;
 
-// Country labels — show all EU-27 with enough area
 const LABEL_COUNTRIES = new Set([
   "FR", "DE", "ES", "IT", "PL", "RO", "SE", "FI", "BG", "GR",
   "HU", "PT", "AT", "CZ", "IE", "LT", "LV", "HR", "SK",
@@ -77,10 +61,6 @@ const LABEL_COUNTRIES = new Set([
 ]);
 
 const ISO_ALIASES: Record<string, string> = { EL: "GR", GR: "EL" };
-
-// ============================================================================
-// COMPONENT
-// ============================================================================
 
 export default function EUMap({ countries, mean }: EUMapProps) {
   const router = useRouter();
@@ -90,11 +70,11 @@ export default function EUMap({ countries, mean }: EUMapProps) {
   const [topoData, setTopoData] = useState<EUTopology | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [hoveredIso, setHoveredIso] = useState<string | null>(null);
+  // Mirrors hoveredIso so commitHover can compare against it without
+  // depending on the state and going stale.
   const hoveredRef = useRef<string | null>(null);
   const rafResize = useRef(0);
   const rafHover = useRef(0);
-
-  // ── ResizeObserver — always watches the ONE container div ─────────
 
   useEffect(() => {
     const el = containerRef.current;
@@ -126,8 +106,6 @@ export default function EUMap({ countries, mean }: EUMapProps) {
     };
   }, []);
 
-  // ── ISO-2 lookup map ──────────────────────────────────────────────
-
   const lookup = useMemo(() => {
     const m = new Map<string, ISICompositeCountry>();
     for (const c of countries) {
@@ -140,8 +118,6 @@ export default function EUMap({ countries, mean }: EUMapProps) {
     }
     return m;
   }, [countries]);
-
-  // ── Fetch TopoJSON ────────────────────────────────────────────────
 
   useEffect(() => {
     let cancelled = false;
@@ -165,10 +141,7 @@ export default function EUMap({ countries, mean }: EUMapProps) {
     return () => { cancelled = true; };
   }, []);
 
-  // ── Compute ALL map geometry once ─────────────────────────────────
-  // Pre-computes: path strings, fills, border/outer meshes, labels,
-  // and a hover-path lookup map. Nothing in the render loop ever calls
-  // pathFn again — it's all string lookups.
+  // Projected once per data or size change; hover and render only look up strings.
 
   const mapData = useMemo(() => {
     if (!topoData || dims.width <= 0 || dims.height <= 0) return null;
@@ -189,7 +162,6 @@ export default function EUMap({ countries, mean }: EUMapProps) {
     }
     if (!geojson.features?.length) return null;
 
-    // 5% padding on each side for breathing room
     const pad = 0.05;
     const usableW = dims.width * (1 - 2 * pad);
     const usableH = dims.height * (1 - 2 * pad);
@@ -198,7 +170,6 @@ export default function EUMap({ countries, mean }: EUMapProps) {
     projection.translate([tx + dims.width * pad, ty + dims.height * pad]);
     const pathFn = geoPath(projection);
 
-    // Pre-compute all country path strings + metadata
     const precomputed: PrecomputedCountry[] = [];
     const hoverPaths = new Map<string, string>(); // iso → path d
     let matchedCount = 0;
@@ -223,7 +194,7 @@ export default function EUMap({ countries, mean }: EUMapProps) {
       if (iso) hoverPaths.set(iso, d);
     }
 
-    // Internal borders — shared arcs
+    // Arcs shared by two countries are internal borders.
     let borderPath = "";
     try {
       borderPath = pathFn(mesh(topoData, topoObj, (a, b) => a !== b)) ?? "";
@@ -232,13 +203,13 @@ export default function EUMap({ countries, mean }: EUMapProps) {
       catch { /* non-fatal */ }
     }
 
-    // Outer coastline
+    // Arcs used by only one country form the outer edge: coasts and borders
+    // with non-EU countries.
     let outerPath = "";
     try {
       outerPath = pathFn(mesh(topoData, topoObj, (a, b) => a === b)) ?? "";
     } catch { /* non-fatal */ }
 
-    // Labels
     const labels: { iso: string; x: number; y: number }[] = [];
     for (const f of geojson.features) {
       const iso = (f.properties as CountryProps | null)?.ISO_A2?.toUpperCase();
@@ -262,8 +233,7 @@ export default function EUMap({ countries, mean }: EUMapProps) {
     };
   }, [topoData, dims, lookup]);
 
-  // ── RAF-throttled hover handler ───────────────────────────────────
-  // Stores pending mouse data in a ref, commits at most once per frame.
+  // Mouse moves go into a ref and are committed at most once per frame.
 
   const pendingMove = useRef<{ clientX: number; clientY: number; c: PrecomputedCountry } | null>(null);
 
@@ -287,7 +257,6 @@ export default function EUMap({ countries, mean }: EUMapProps) {
     if (ty - tooltipH < 12) ty = clientY - rect.top + 28;
 
     const nextIso = c.iso || null;
-    // Only update hoveredIso state if it actually changed
     if (hoveredRef.current !== nextIso) {
       hoveredRef.current = nextIso;
       setHoveredIso(nextIso);
@@ -308,8 +277,8 @@ export default function EUMap({ countries, mean }: EUMapProps) {
 
   const onMove = useCallback(
     (e: React.MouseEvent, c: PrecomputedCountry) => {
-      // Extract coordinates synchronously — React may recycle the
-      // SyntheticEvent before the rAF callback fires.
+      // Copy the coordinates now. React may recycle the SyntheticEvent
+      // before the rAF callback fires.
       pendingMove.current = { clientX: e.clientX, clientY: e.clientY, c };
       cancelAnimationFrame(rafHover.current);
       rafHover.current = requestAnimationFrame(commitHover);
@@ -333,18 +302,14 @@ export default function EUMap({ countries, mean }: EUMapProps) {
     [lookup, router],
   );
 
-  // ── Render ────────────────────────────────────────────────────────
-
   const ready = mapData !== null;
 
-  // Pre-compute label font size once (not per label)
   const lblSize = dims.width > 700 ? 11 : dims.width > 500 ? 9.5 : 8;
   const lblSizeSmall = dims.width > 700 ? 9 : dims.width > 500 ? 7.5 : 6.5;
   const SMALL_COUNTRIES = new Set(["LU", "MT", "CY", "SI", "EE", "BE", "NL"]);
 
   return (
     <div className="space-y-4">
-      {/* Mismatch warning */}
       {ready && mapData.matchedCount < mapData.featureCount && (
         <div className="rounded-md border border-error-border bg-error-bg px-4 py-2 text-xs text-error-fg">
           <strong>⚠ Map data mismatch:</strong> {mapData.matchedCount}/
@@ -353,7 +318,7 @@ export default function EUMap({ countries, mean }: EUMapProps) {
         </div>
       )}
 
-      {/* ── STABLE CONTAINER — always mounted ─── */}
+      {/* Always mounted, so the ResizeObserver set up on mount keeps its target. */}
       <div
         ref={containerRef}
         className="eumap-root relative w-full overflow-hidden rounded-xl border border-border-primary"
@@ -364,7 +329,6 @@ export default function EUMap({ countries, mean }: EUMapProps) {
           boxShadow: "var(--shadow-map)",
         }}
       >
-        {/* Ocean / water background */}
         <div
           className="absolute inset-0"
           style={{
@@ -372,7 +336,6 @@ export default function EUMap({ countries, mean }: EUMapProps) {
           }}
         />
 
-        {/* Loading overlay */}
         {!ready && !loadError && (
           <div className="absolute inset-0 z-10 flex items-center justify-center">
             <div className="flex items-center gap-2.5 text-sm text-text-quaternary">
@@ -385,7 +348,6 @@ export default function EUMap({ countries, mean }: EUMapProps) {
           </div>
         )}
 
-        {/* Error overlay */}
         {loadError && (
           <div className="absolute inset-0 z-10 flex items-center justify-center bg-error-bg text-sm text-error-fg-muted">
             <div className="text-center">
@@ -395,7 +357,6 @@ export default function EUMap({ countries, mean }: EUMapProps) {
           </div>
         )}
 
-        {/* Map SVG */}
         {ready && (
           <>
             <svg
@@ -407,13 +368,12 @@ export default function EUMap({ countries, mean }: EUMapProps) {
               style={{ shapeRendering: "geometricPrecision" }}
             >
               <defs>
-                {/* Subtle land shadow for depth */}
                 <filter id="land-shadow" x="-4%" y="-4%" width="108%" height="108%">
                   <feDropShadow dx="0" dy="1" stdDeviation="3" floodColor="var(--color-chart-line)" floodOpacity="0.10" />
                 </filter>
               </defs>
 
-              {/* Land shadow layer — single composite path for performance */}
+              {/* One shadow on the outer mesh instead of per country, so the filter runs once. */}
               {mapData.outerPath.length > 0 && (
                 <path
                   d={mapData.outerPath}
@@ -425,7 +385,6 @@ export default function EUMap({ countries, mean }: EUMapProps) {
                 />
               )}
 
-              {/* Country fills — pre-computed path strings */}
               <g className="eumap-countries">
                 {mapData.countries.map((c, i) => (
                   <path
@@ -448,7 +407,6 @@ export default function EUMap({ countries, mean }: EUMapProps) {
                 ))}
               </g>
 
-              {/* Internal borders — crisp white hairline */}
               {mapData.borderPath.length > 0 && (
                 <path
                   d={mapData.borderPath}
@@ -462,7 +420,6 @@ export default function EUMap({ countries, mean }: EUMapProps) {
                 />
               )}
 
-              {/* Outer coastline — subtle dark definition */}
               {mapData.outerPath.length > 0 && (
                 <path
                   d={mapData.outerPath}
@@ -476,10 +433,8 @@ export default function EUMap({ countries, mean }: EUMapProps) {
                 />
               )}
 
-              {/* Hover highlight — luminous outline */}
               {hoveredIso && mapData.hoverPaths.has(hoveredIso) && (
                 <>
-                  {/* Glow */}
                   <path
                     d={mapData.hoverPaths.get(hoveredIso)!}
                     fill="none"
@@ -489,7 +444,6 @@ export default function EUMap({ countries, mean }: EUMapProps) {
                     pointerEvents="none"
                     opacity={0.35}
                   />
-                  {/* Crisp edge */}
                   <path
                     d={mapData.hoverPaths.get(hoveredIso)!}
                     fill="none"
@@ -501,7 +455,6 @@ export default function EUMap({ countries, mean }: EUMapProps) {
                 </>
               )}
 
-              {/* Country labels — high-contrast with text shadow */}
               <g pointerEvents="none">
                 {mapData.labels.map(({ iso, x, y }) => {
                   const isSmall = SMALL_COUNTRIES.has(iso);
@@ -538,7 +491,6 @@ export default function EUMap({ countries, mean }: EUMapProps) {
               </g>
             </svg>
 
-            {/* Tooltip */}
             {tooltip && (
               <div
                 className="pointer-events-none absolute z-20 rounded-xl border border-border-primary bg-surface-primary/95 px-5 py-4 text-xs text-text-primary shadow-[var(--shadow-tooltip)] backdrop-blur-md"
@@ -600,7 +552,6 @@ export default function EUMap({ countries, mean }: EUMapProps) {
         )}
       </div>
 
-      {/* Legend — polished band-style */}
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[11px]">
         <span className="text-[9px] font-bold uppercase tracking-[0.12em] text-text-quaternary">
           HHI Concentration

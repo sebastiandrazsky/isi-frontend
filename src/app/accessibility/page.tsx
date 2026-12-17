@@ -55,7 +55,6 @@ export default function AccessibilityPage() {
 
         <div className="mt-12 max-w-3xl space-y-10 pb-20">
 
-          {/* Commitment */}
           <section className="space-y-4">
             <h2 className="font-serif text-[20px] font-semibold text-text-secondary">
               Commitment
@@ -71,7 +70,6 @@ export default function AccessibilityPage() {
             </p>
           </section>
 
-          {/* Measures */}
           <section className="space-y-4">
             <h2 className="font-serif text-[20px] font-semibold text-text-secondary">
               Measures Taken
@@ -115,7 +113,6 @@ export default function AccessibilityPage() {
             </ul>
           </section>
 
-          {/* Known Limitations */}
           <section className="space-y-4">
             <h2 className="font-serif text-[20px] font-semibold text-text-secondary">
               Known Limitations
@@ -137,7 +134,6 @@ export default function AccessibilityPage() {
             </ul>
           </section>
 
-          {/* Standards Reference */}
           <section className="rounded-md border border-border-primary bg-surface-tertiary p-6">
             <h2 className="font-serif text-[20px] font-semibold text-text-secondary">
               Standards Reference
@@ -159,7 +155,6 @@ export default function AccessibilityPage() {
             </div>
           </section>
 
-          {/* Contact */}
           <section className="space-y-4">
             <h2 className="font-serif text-[20px] font-semibold text-text-secondary">
               Feedback &amp; Contact
@@ -179,7 +174,6 @@ export default function AccessibilityPage() {
             </p>
           </section>
 
-          {/* Revision */}
           <section className="border-t border-border-primary pt-6">
             <p className="text-[12px] text-text-quaternary">
               This accessibility statement was last reviewed on 20 February 2026.

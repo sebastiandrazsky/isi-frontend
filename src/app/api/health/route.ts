@@ -1,12 +1,4 @@
-// ============================================================================
-// ISI Health Check Endpoint
-// ============================================================================
-// Returns platform health status including backend connectivity.
-// Used by uptime monitors and operational dashboards.
-//
-// Response shape:
-//   { status, frontend, backend, latency_ms, dataset, methodology, timestamp }
-// ============================================================================
+// Health check for uptime monitors. Reports 503 unless the backend API responds OK.
 
 import { NextResponse } from "next/server";
 

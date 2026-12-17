@@ -3,9 +3,7 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 
-/**
- * Legacy route — redirects to /simulation.
- */
+/** Legacy route: old /scenario links redirect to /simulation */
 export default function ScenarioRedirectPage() {
   const router = useRouter();
 

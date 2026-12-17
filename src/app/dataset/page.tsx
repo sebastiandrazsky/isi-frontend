@@ -32,7 +32,6 @@ export default function DatasetPage() {
         }}
       />
       <main className="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-16">
-        {/* ── Header ── */}
         <div className="max-w-3xl pt-10">
           <Link
             href="/"
@@ -54,7 +53,6 @@ export default function DatasetPage() {
           </p>
         </div>
 
-        {/* ── Dataset Description ── */}
         <section className="mt-10">
           <h2 className="text-[10px] font-medium uppercase tracking-[0.14em] text-text-quaternary">
             Current Release
@@ -94,7 +92,6 @@ export default function DatasetPage() {
           </div>
         </section>
 
-        {/* ── Download Links ── */}
         <section className="mt-10">
           <h2 className="font-serif text-[22px] font-semibold tracking-tight text-text-primary sm:text-[26px]">
             Download
@@ -103,7 +100,6 @@ export default function DatasetPage() {
             Full dataset with all 27 country scores across 6 axes.
           </p>
           <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {/* CSV */}
             <a
               href="/api/data/isi?format=csv"
               download
@@ -121,7 +117,6 @@ export default function DatasetPage() {
                 </p>
               </div>
             </a>
-            {/* JSON */}
             <a
               href="/api/data/isi?format=json"
               download
@@ -139,7 +134,6 @@ export default function DatasetPage() {
                 </p>
               </div>
             </a>
-            {/* API */}
             <div className="flex items-center gap-3 rounded-md border border-dashed border-border-primary bg-surface-tertiary p-4">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded bg-border-primary text-text-tertiary">
                 <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
@@ -157,7 +151,6 @@ export default function DatasetPage() {
           </div>
         </section>
 
-        {/* ── Schema ── */}
         <section className="mt-14">
           <h2 className="font-serif text-[22px] font-semibold tracking-tight text-text-primary sm:text-[26px]">
             Dataset Schema
@@ -204,7 +197,6 @@ export default function DatasetPage() {
           </div>
         </section>
 
-        {/* ── Data Sources ── */}
         <section className="mt-14">
           <h2 className="font-serif text-[22px] font-semibold tracking-tight text-text-primary sm:text-[26px]">
             Data Sources
@@ -265,7 +257,6 @@ export default function DatasetPage() {
           </div>
         </section>
 
-        {/* ── Methodology Reference ── */}
         <section className="mt-14">
           <h2 className="font-serif text-[22px] font-semibold tracking-tight text-text-primary sm:text-[26px]">
             Methodology
@@ -297,7 +288,6 @@ export default function DatasetPage() {
           </div>
         </section>
 
-        {/* ── Citation ── */}
         <section className="mt-14 mb-16">
           <CitationFooter />
         </section>

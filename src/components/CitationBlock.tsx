@@ -21,7 +21,6 @@ export function CitationBlock({ paper }: CitationBlockProps) {
   const [copied, setCopied] = useState<"single" | "all" | false>(false);
   const copyTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
 
-  // Cleanup timeout on unmount
   useEffect(() => () => clearTimeout(copyTimerRef.current), []);
 
   const anchorId = `cite-${paper.id}`;
@@ -70,9 +69,7 @@ export function CitationBlock({ paper }: CitationBlockProps) {
 
   return (
     <div id={anchorId} className="scroll-mt-24 rounded-md border border-border-primary bg-surface-tertiary">
-      {/* ── Header bar ── */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-primary px-4 py-2.5">
-        {/* Format tabs */}
         <div className="flex gap-1" role="tablist" aria-label="Citation format">
           {(Object.keys(FORMAT_LABELS) as CitationFormat[]).map((key) => (
             <button
@@ -92,9 +89,7 @@ export function CitationBlock({ paper }: CitationBlockProps) {
           ))}
         </div>
 
-        {/* Action buttons */}
         <div className="flex items-center gap-1.5">
-          {/* Permalink */}
           <a
             href={`#${anchorId}`}
             className="rounded p-1.5 text-text-quaternary transition-colors hover:bg-surface-primary hover:text-text-secondary hover:shadow-[var(--shadow-card-sm)]"
@@ -106,7 +101,6 @@ export function CitationBlock({ paper }: CitationBlockProps) {
             </svg>
           </a>
 
-          {/* Copy all formats */}
           <button
             type="button"
             onClick={handleCopyAll}
@@ -131,7 +125,6 @@ export function CitationBlock({ paper }: CitationBlockProps) {
             )}
           </button>
 
-          {/* Copy active format */}
           <button
             type="button"
             onClick={handleCopySingle}
@@ -157,7 +150,6 @@ export function CitationBlock({ paper }: CitationBlockProps) {
         </div>
       </div>
 
-      {/* ── Citation text ── */}
       <div className="px-4 py-3">
         <pre className="whitespace-pre-wrap break-all font-mono text-[11px] leading-relaxed text-text-tertiary sm:break-normal sm:text-[12px]">
           {activeCitation}

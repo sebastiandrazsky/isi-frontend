@@ -44,7 +44,6 @@ export function HeaderNav({ items }: HeaderNavProps) {
 
   return (
     <div className="relative -mr-2 min-w-0 sm:mr-0">
-      {/* Scroll fade hint — only visible when more content is scrollable */}
       <div
         className={`pointer-events-none absolute right-0 top-0 z-10 h-full w-8 bg-gradient-to-l from-navy-900 to-transparent transition-opacity duration-150 sm:hidden ${
           canScrollRight ? "opacity-100" : "opacity-0"

@@ -9,10 +9,6 @@ import {
   useSyncExternalStore,
 } from "react";
 
-// ═══════════════════════════════════════════════════════════════════════
-// Types
-// ═══════════════════════════════════════════════════════════════════════
-
 type Theme = "light" | "dark" | "system";
 
 interface ThemeContextValue {
@@ -29,10 +25,6 @@ export function useTheme(): ThemeContextValue {
   if (!ctx) throw new Error("useTheme must be used within <ThemeProvider>");
   return ctx;
 }
-
-// ═══════════════════════════════════════════════════════════════════════
-// Storage + Resolution (shared module-level logic)
-// ═══════════════════════════════════════════════════════════════════════
 
 const STORAGE_KEY = "isi-theme";
 
@@ -54,7 +46,6 @@ function resolve(theme: Theme): "light" | "dark" {
   return theme === "system" ? getSystemPreference() : theme;
 }
 
-/** Apply .dark class + colorScheme to <html>. No React state involved — pure DOM. */
 function applyToDOM(resolved: "light" | "dark") {
   const html = document.documentElement;
   html.classList.toggle("dark", resolved === "dark");
@@ -62,19 +53,17 @@ function applyToDOM(resolved: "light" | "dark") {
 }
 
 
-// ═══════════════════════════════════════════════════════════════════════
-// External Store — single source of truth for theme, powers
-// useSyncExternalStore for tear-free, SSR-safe reads.
-// ═══════════════════════════════════════════════════════════════════════
+// Module-level store read with useSyncExternalStore. During SSR and hydration
+// React uses the server snapshot below, then switches to the client value
+// without a hydration mismatch.
 
 let _listeners = new Set<() => void>();
 let _theme: Theme = "light";
 let _resolved: "light" | "dark" = "light";
 
-// ── Stable snapshot references ──────────────────────────────────────
-// useSyncExternalStore compares snapshots with Object.is().
-// Returning a new object every call → infinite re-render loop.
-// We cache the snapshot and only create a new object when values change.
+// useSyncExternalStore compares snapshots with Object.is, so returning a new
+// object on every call would re-render forever. The snapshot object is only
+// replaced when a value changes.
 let _snapshot: { theme: Theme; resolved: "light" | "dark" } = {
   theme: _theme,
   resolved: _resolved,
@@ -90,7 +79,7 @@ function getSnapshot(): { theme: Theme; resolved: "light" | "dark" } {
 }
 
 function getServerSnapshot(): { theme: Theme; resolved: "light" | "dark" } {
-  // Server always returns system/light — the inline <script> will correct before paint
+  // The server always renders light; the inline <script> fixes the class before paint.
   return _serverSnapshot;
 }
 
@@ -100,7 +89,6 @@ function subscribe(listener: () => void): () => void {
 }
 
 function notify() {
-  // Update cached snapshot reference (new object only when values actually changed)
   if (_snapshot.theme !== _theme || _snapshot.resolved !== _resolved) {
     _snapshot = { theme: _theme, resolved: _resolved };
   }
@@ -116,20 +104,14 @@ function setStoreTheme(t: Theme, _transition = true) {
   notify();
 }
 
-// ═══════════════════════════════════════════════════════════════════════
-// Provider
-// ═══════════════════════════════════════════════════════════════════════
-
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  // Hydrate store from what the inline <script> already set on <html>
   useEffect(() => {
     _theme = readStored();
     _resolved = resolve(_theme);
-    // DOM is already correct from inline script — just sync the store
+    // The inline <script> already applied the theme, so skip applyToDOM.
     notify();
   }, []);
 
-  // Listen for system preference changes
   useEffect(() => {
     const mq = window.matchMedia("(prefers-color-scheme: dark)");
     const handler = () => {

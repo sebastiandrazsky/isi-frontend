@@ -88,7 +88,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
   ];
 
-  // Direct PDF URLs — ensures search engines and academic crawlers index PDFs
+  // List PDFs directly so search engines and academic crawlers index them
   const pdfUrls: MetadataRoute.Sitemap = PAPERS.flatMap((paper) =>
     paper.files.map((f) => ({
       url: `${BASE}${RESEARCH_PATH}/${f.filename}`,
@@ -98,7 +98,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })),
   );
 
-  // EU-27 country pages
   const EU27_CODES = [
     "AT","BE","BG","HR","CY","CZ","DK","EE","FI","FR",
     "DE","EL","HU","IE","IT","LV","LT","LU","MT","NL",
@@ -111,7 +110,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.8,
   }));
 
-  // Axis detail pages
   const axisPages: MetadataRoute.Sitemap = ALL_AXIS_SLUGS.map((slug) => ({
     url: `${BASE}/axis/${slug}`,
     lastModified: now,

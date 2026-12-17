@@ -1,11 +1,3 @@
-// ============================================================================
-// ISI Paper Series — Publication Registry
-// ============================================================================
-// Static metadata for all papers in the ISI Paper Series.
-// PDFs are stored at /public/research/<filename>.
-// ============================================================================
-
-/** A downloadable PDF file associated with a paper */
 export interface PaperFile {
   /** Filename in /public/research/ */
   filename: string;
@@ -18,15 +10,10 @@ export interface PaperFile {
 export interface PaperMeta {
   /** Unique identifier used in URLs and anchors */
   id: string;
-  /** ISI Paper Series number */
   seriesNumber: number;
-  /** Full title */
   title: string;
-  /** Short subtitle */
   subtitle: string;
-  /** Author list */
   authors: string[];
-  /** Institutional affiliation */
   institution: string;
   /** ISO date string (YYYY-MM-DD) */
   publicationDate: string;
@@ -42,13 +29,11 @@ export interface PaperMeta {
   doiVersion: string | null;
   /** Concept DOI covering all versions (e.g. 10.5281/zenodo.18764169) */
   doiConcept: string | null;
-  /** Zenodo record landing page URL */
   zenodoRecordUrl: string | null;
   /** Keywords for structured data */
   keywords: string[];
   /** Approximate page count (for display) */
   pageCount: number;
-  /** Category badge label */
   badge: string;
 }
 
@@ -178,12 +163,14 @@ export const PAPERS: PaperMeta[] = [
   },
 ];
 
-/** Get the public URL path for a paper's PDF */
 export function paperPdfPath(paper: PaperMeta): string {
   return `${RESEARCH_PATH}/${paper.filename}`;
 }
 
-/** Format publication date for display */
+/**
+ * Month and year, e.g. "February 2026". Formatted in UTC because ISO date
+ * strings parse as UTC midnight, which is the previous day west of UTC.
+ */
 export function formatPaperDate(isoDate: string): string {
   return new Date(isoDate).toLocaleDateString("en-GB", {
     year: "numeric",
@@ -192,7 +179,6 @@ export function formatPaperDate(isoDate: string): string {
   });
 }
 
-/** Format byte size for human display */
 export function formatFileSize(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
@@ -221,7 +207,6 @@ export function generateChicago(paper: PaperMeta): string {
   return `Drazsky, Sebastian, and International Sovereignty Institute. "${paper.title}." https://isi.internationalsovereignty.org.`;
 }
 
-/** Generate BibTeX citation */
 export function generateBibTeX(paper: PaperMeta): string {
   const d = new Date(paper.publicationDate);
   const year = d.getFullYear();

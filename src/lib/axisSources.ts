@@ -1,19 +1,9 @@
-// ============================================================================
-// ISI Frontend — Axis-Level Source Registry
-// ============================================================================
-// Structured data provenance for each ISI axis. Each axis lists the
-// institutional datasets used to compute concentration scores.
-//
-// This registry is the canonical source of truth for data provenance
-// displayed on country pages, the dataset page, and the press page.
-//
-// Sources are ordered by analytical weight (primary sources first).
-// ============================================================================
+// Datasets behind each axis score, as listed on the dataset page. Primary
+// sources come first.
 
 export interface AxisSourceEntry {
   /** Institutional name of the dataset */
   dataset: string;
-  /** Publishing institution */
   publisher: string;
   /** Dataset identifier (e.g. Eurostat table code) */
   datasetId: string | null;
@@ -150,10 +140,7 @@ export const AXIS_SOURCES: Record<string, AxisSourceEntry[]> = {
   ],
 } as const;
 
-/**
- * Get source entries for a given axis slug.
- * Returns empty array if the axis is unknown.
- */
+/** Returns an empty array for an unknown slug. */
 export function getAxisSources(slug: string): AxisSourceEntry[] {
   return AXIS_SOURCES[slug] ?? [];
 }

@@ -1,9 +1,4 @@
-// ============================================================================
-// /api/data/country/[code] — Per-country dataset endpoint
-// ============================================================================
-// Returns structured country-level ISI data for a specific EU-27 country.
-// Supports JSON and CSV via ?format= or Accept header.
-// ============================================================================
+// Per-country ISI dataset as JSON or CSV, chosen by ?format= or the Accept header.
 
 import { fetchCountry } from "@/lib/api";
 
@@ -67,7 +62,6 @@ export async function GET(request: Request, { params }: RouteProps) {
       });
     }
 
-    // JSON response
     const dataset = {
       country: country.country,
       country_name: country.country_name,

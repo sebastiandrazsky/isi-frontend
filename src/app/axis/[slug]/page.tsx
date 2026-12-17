@@ -38,7 +38,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 export default async function AxisPage({ params }: PageProps) {
   const { slug } = await params;
 
-  // First resolve slug → axis_id via the axis registry
+  // fetchAxis takes a numeric id, so look the slug up in the axis registry first.
   let axisId: number | null = null;
   let registryError: string | null = null;
 
@@ -76,7 +76,6 @@ export default async function AxisPage({ params }: PageProps) {
     );
   }
 
-  // Fetch full axis detail
   let axis: AxisDetail | null = null;
   let error: { message: string; endpoint: string; status?: number } | null =
     null;
@@ -114,7 +113,6 @@ export default async function AxisPage({ params }: PageProps) {
     );
   }
 
-  // Sort countries by score descending for the rankings
   const ranked = [...axis.countries]
     .filter((c): c is AxisCountryEntry & { score: number } => c.score !== null)
     .sort((a, b) => b.score - a.score);
@@ -129,7 +127,7 @@ export default async function AxisPage({ params }: PageProps) {
   const outlierHigh = ranked.length > 0 ? ranked[0] : null;
   const outlierLow = ranked.length > 0 ? ranked[ranked.length - 1] : null;
 
-  // Identify outliers (> 1.5 std dev from mean)
+  // Outliers are more than 1.5 standard deviations from the mean.
   const meanVal = axis.statistics.mean;
   const outlierThreshold = stdDev !== null && meanVal !== null ? 1.5 * stdDev : null;
 
@@ -147,7 +145,6 @@ export default async function AxisPage({ params }: PageProps) {
         }}
       />
         <main className="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-16">
-        {/* Breadcrumb */}
         <div className="pt-10">
           <Link
             href="/"
@@ -157,7 +154,6 @@ export default async function AxisPage({ params }: PageProps) {
           </Link>
         </div>
 
-        {/* ── Axis Header ──────────────────────────────────── */}
         <section className="mt-8">
           <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-text-quaternary">
             Axis {axis.axis_id}
@@ -183,7 +179,6 @@ export default async function AxisPage({ params }: PageProps) {
           </div>
         </section>
 
-        {/* ── KPI Row ──────────────────────────────────────── */}
         <section className="mt-12">
           <h2 className="text-[10px] font-medium uppercase tracking-[0.14em] text-text-quaternary">
             Cross-EU Statistics
@@ -223,7 +218,6 @@ export default async function AxisPage({ params }: PageProps) {
           </div>
         </section>
 
-        {/* ── Distribution Histogram ───────────────────────── */}
         {axisScores.length > 0 && (
           <section className="mt-14">
             <h2 className="font-serif text-[22px] font-semibold tracking-tight text-text-primary sm:text-[26px]">
@@ -243,7 +237,6 @@ export default async function AxisPage({ params }: PageProps) {
           </section>
         )}
 
-        {/* ── Data Sources (Channels) ──────────────────────── */}
         <section className="mt-12">
           <h2 className="text-[10px] font-medium uppercase tracking-[0.14em] text-text-quaternary">
             Data Sources &amp; Channels
@@ -309,7 +302,6 @@ export default async function AxisPage({ params }: PageProps) {
           </div>
         </section>
 
-        {/* ── Warnings / Known Limitations ─────────────────── */}
         {axis.warnings.length > 0 && (
           <section className="mt-10 rounded-md border border-border-primary py-4 pl-5 pr-6">
             <h2 className="text-[10px] font-medium uppercase tracking-[0.14em] text-text-quaternary">
@@ -336,13 +328,11 @@ export default async function AxisPage({ params }: PageProps) {
           </section>
         )}
 
-        {/* ── Country Rankings Table ────────────────────────── */}
         <section className="mt-14">
           <h2 className="font-serif text-[22px] font-semibold tracking-tight text-text-primary sm:text-[26px]">
               Country Rankings — {formatAxisFull(axis.axis_slug)}
           </h2>
 
-          {/* ── Mobile card list (< md) ── */}
           <div className="mt-6 space-y-2 md:hidden">
             {ranked.map((c, i) => {
               const dev = meanVal !== null ? c.score - meanVal : null;
@@ -390,7 +380,6 @@ export default async function AxisPage({ params }: PageProps) {
             })}
           </div>
 
-          {/* ── Desktop table (≥ md) ── */}
           <div className="mt-6 hidden md:block overflow-x-auto">
             <table className="min-w-full">
               <thead>
@@ -486,7 +475,6 @@ export default async function AxisPage({ params }: PageProps) {
           )}
         </section>
 
-        {/* ── What This Axis Does NOT Measure ──────────────── */}
         <section className="mt-14 mb-16 border-l-2 border-l-border-secondary py-4 pl-5 pr-6">
           <h3 className="text-[10px] font-medium uppercase tracking-[0.14em] text-text-quaternary">
             Interpretive Boundaries

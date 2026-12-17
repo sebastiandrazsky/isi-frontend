@@ -3,8 +3,8 @@
 import { useState, useEffect, useCallback } from "react";
 
 /**
- * Floating scroll-to-top button — appears after scrolling past one viewport.
- * Smooth animation in/out. Positioned above mobile nav.
+ * Back-to-top button. Appears after scrolling 90% of a viewport and sits
+ * above the mobile bottom nav.
  */
 export function ScrollToTop() {
   const [visible, setVisible] = useState(false);

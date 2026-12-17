@@ -1,6 +1,6 @@
 "use client";
 
-/** Minimal error boundary — this route redirects immediately. */
+/** Kept minimal because this route only redirects. */
 export default function ScenarioError({
   reset,
 }: {

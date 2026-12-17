@@ -75,7 +75,6 @@ export default function SimulationPage() {
             </div>
           )}
 
-          {/* Country Selector */}
           <section>
             <label className="mb-2 block text-[11px] font-medium uppercase tracking-[0.14em] text-text-quaternary">
               Select Member State
@@ -111,7 +110,6 @@ export default function SimulationPage() {
             </button>
           </section>
 
-          {/* Explanation */}
           <section className="mt-12 space-y-4 border-l-2 border-l-border-secondary py-4 pl-5 pr-6">
             <h3 className="text-[10px] font-medium uppercase tracking-[0.14em] text-text-quaternary">
               How It Works
@@ -138,7 +136,6 @@ export default function SimulationPage() {
             </div>
           </section>
 
-          {/* Features */}
           <section className="mt-8 mb-16 rounded-md border border-border-primary bg-surface-tertiary p-5">
             <h3 className="text-[11px] font-medium uppercase tracking-[0.12em] text-text-quaternary">
               Available Features

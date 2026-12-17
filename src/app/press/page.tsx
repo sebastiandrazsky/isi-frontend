@@ -81,7 +81,6 @@ export default function PressPage() {
       />
 
       <main className="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-16">
-        {/* ── Header ── */}
         <div className="max-w-3xl pt-10">
           <Link
             href="/"
@@ -99,7 +98,6 @@ export default function PressPage() {
           </p>
         </div>
 
-        {/* ── Key Findings ── */}
         <section className="mt-12">
           <h2 className="font-serif text-[22px] font-semibold tracking-tight text-text-primary sm:text-[26px]">
             Key Findings — Founding Cohort
@@ -124,7 +122,6 @@ export default function PressPage() {
           </div>
         </section>
 
-        {/* ── Media Resources ── */}
         <section className="mt-12">
           <h2 className="font-serif text-[22px] font-semibold tracking-tight text-text-primary sm:text-[26px]">
             Resources for Download
@@ -150,7 +147,6 @@ export default function PressPage() {
           </div>
         </section>
 
-        {/* ── Citation Guidance ── */}
         <section className="mt-12">
           <h2 className="font-serif text-[22px] font-semibold tracking-tight text-text-primary sm:text-[26px]">
             Citation Guidance
@@ -164,7 +160,6 @@ export default function PressPage() {
           </div>
         </section>
 
-        {/* ── Media Contact ── */}
         <section className="mt-12">
           <h2 className="font-serif text-[22px] font-semibold tracking-tight text-text-primary sm:text-[26px]">
             Media Contact
@@ -187,7 +182,6 @@ export default function PressPage() {
           </div>
         </section>
 
-        {/* ── Embargo & Use Policy ── */}
         <section className="mt-12 pb-20">
           <h2 className="font-serif text-[22px] font-semibold tracking-tight text-text-primary sm:text-[26px]">
             Data Use Policy

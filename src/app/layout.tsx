@@ -114,11 +114,8 @@ const FOOTER_NAV = [
   { href: "/accessibility", label: "Accessibility" },
 ] as const;
 
-// ═══════════════════════════════════════════════════════════════════════
-// Anti-flicker inline script — runs before first paint.
-// Reads localStorage + system preference, applies .dark + colorScheme
-// on <html> synchronously. Zero flash, no layout shift.
-// ═══════════════════════════════════════════════════════════════════════
+// Runs before first paint and sets the stored or system theme on <html>
+// synchronously, so dark mode loads without a flash.
 const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem("isi-theme");var d=(t==="dark")||(t==="system"&&matchMedia("(prefers-color-scheme:dark)").matches);if(d){document.documentElement.classList.add("dark");document.documentElement.style.colorScheme="dark"}}catch(e){}})()`;
 
 export default function RootLayout({
@@ -152,7 +149,6 @@ export default function RootLayout({
           Skip to main content
         </a>
         <div className="flex min-h-screen flex-col">
-          {/* ── Header ─────────────────────────────────────── */}
           <header className="sticky top-0 z-50 border-b border-white/[0.06] bg-navy-900/95 backdrop-blur-md relative">
             <div className="mx-auto flex max-w-[1400px] items-center justify-between gap-2 px-3 py-2 sm:px-6 sm:py-4 lg:px-16">
               <Link href="/" className="flex shrink-0 items-baseline gap-2 sm:gap-3">
@@ -170,14 +166,11 @@ export default function RootLayout({
             </div>
           </header>
 
-          {/* ── Main Content ───────────────────────────────── */}
           <main id="main-content" className="flex-1">{children}</main>
 
-          {/* ── Footer ─────────────────────────────────────── */}
           <footer className="border-t border-border-primary bg-surface-tertiary">
             <div className="mx-auto max-w-[1400px] px-4 py-8 sm:px-6 sm:py-12 lg:px-16">
 
-              {/* Block A (top): Citation + Downloads */}
               <div>
                 <h3 className="text-[11px] font-medium uppercase tracking-[0.12em] text-text-quaternary">
                   Cite the ISI
@@ -216,12 +209,10 @@ export default function RootLayout({
                 </div>
               </div>
 
-              {/* Divider — gradient fade */}
               <div className="mt-6 sm:mt-8">
                 <div className="h-px bg-gradient-to-r from-transparent via-border-primary to-transparent" />
               </div>
 
-              {/* Block B (bottom): Identity + Nav + Disclaimer */}
               <div className="mt-6 sm:mt-8">
                 <div className="flex flex-col items-start gap-6 sm:flex-row sm:items-center sm:justify-between">
                   <div>

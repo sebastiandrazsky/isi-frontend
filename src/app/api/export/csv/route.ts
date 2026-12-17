@@ -3,7 +3,6 @@ import { discoverAxisFieldKeys } from "@/lib/format";
 
 export const revalidate = 300;
 
-/** Fixed columns that always appear at the start/end of the CSV */
 const PREFIX_COLUMNS = ["country", "country_name"] as const;
 const SUFFIX_COLUMNS = ["isi_composite", "classification", "complete"] as const;
 
@@ -20,7 +19,6 @@ export async function GET() {
   try {
     const data = await fetchISI();
 
-    // Derive axis columns dynamically from data shape
     const axisColumns = data.countries.length > 0
       ? discoverAxisFieldKeys(data.countries[0])
       : [];

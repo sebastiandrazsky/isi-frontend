@@ -10,43 +10,32 @@ import {
 } from "@/lib/presentation";
 
 /**
- * SVG-based radar chart for multi-axis country profiles.
- * Visual reference: NATO Strategic Foresight Analysis diagrams.
- * Muted, institutional. No neon fills. Subtle grid hierarchy.
+ * SVG radar chart for multi-axis country profiles. Hover shows an axis
+ * tooltip; click opens that axis on the country page.
  *
- * ARCHITECTURAL INVARIANT:
- * This component resolves ALL display labels internally via
- * getCanonicalAxisName(). It NEVER accepts display labels as props.
- * It NEVER reads backend label fields.
- *
- * Interactive: hover for axis tooltip, click to navigate to axis detail.
+ * Takes axis slugs only. Axis labels are resolved here with
+ * formatAxisShort/formatAxisFull, never taken from props or backend fields.
  */
 
-// ─── Constants ──────────────────────────────────────────────────────
-
 const GRID_RINGS = [0.25, 0.5, 0.75, 1.0] as const;
-const LABEL_OFFSET = 1.22; // pull labels inward — prevent clipping
+const LABEL_OFFSET = 1.22; // label distance from center in radii, kept low so labels don't clip
 const LABEL_FONT_SIZE = 10.5;
 const LABEL_LINE_HEIGHT = 13;
-const LABEL_MAX_CHARS = 18; // break label lines — keep them compact
-const VB_SIZE = 460; // compact viewBox — chart fills more of the card
-const RADAR_RADIUS = Math.round(VB_SIZE * 0.28); // ~129 — 78% fill, ample label margin
-const MARGIN = (VB_SIZE - RADAR_RADIUS * 2) / 2; // margin for labels
+const LABEL_MAX_CHARS = 18;
+const VB_SIZE = 460;
+const RADAR_RADIUS = Math.round(VB_SIZE * 0.28); // 129, leaving room around the rings for labels
+const MARGIN = (VB_SIZE - RADAR_RADIUS * 2) / 2;
 const LEGEND_HEIGHT = 28; // space below chart for legend
 const DATA_POINT_RADIUS = 3.5;
-const GRID_STROKE = 0.8; // clearly visible grid lines
-const GRID_OPACITY = 0.28; // visible grid
-const OUTER_RING_OPACITY = 0.40; // outer ring more prominent
+const GRID_STROKE = 0.8;
+const GRID_OPACITY = 0.28;
+const OUTER_RING_OPACITY = 0.40;
 
-// ─── Types ──────────────────────────────────────────────────────────
-
-/** Each axis is identified by slug + numeric value. Label is resolved internally. */
 interface RadarAxisInput {
   slug: string;
   value: number | null;
 }
 
-/** Optional per-axis metadata for tooltip display. Order must match axes. */
 export interface RadarAxisMeta {
   euMeanScore?: number | null;
   deviation?: number | null;
@@ -54,7 +43,6 @@ export interface RadarAxisMeta {
   totalRanked?: number | null;
 }
 
-/** Multi-country overlay layer */
 export interface RadarOverlay {
   axes: RadarAxisInput[];
   label: string;
@@ -62,16 +50,16 @@ export interface RadarOverlay {
 }
 
 interface RadarChartProps {
-  /** Primary country's axis scores — slug + value only */
+  /** Primary country's scores, as slug and value only */
   axes: RadarAxisInput[];
   /** EU mean per axis (same order as axes), for reference overlay */
   euMean?: (number | null)[];
-  /** Second country overlay (for comparison mode) */
+  /** Second country overlay (two-country comparison mode) */
   compareAxes?: RadarAxisInput[];
   compareLabel?: string;
   /** Multiple country overlays (3-4 country comparison mode) */
   overlays?: RadarOverlay[];
-  /** Country label */
+  /** Primary country's name, for the legend and aria-label */
   label?: string;
   /** Country code for axis navigation (e.g. "SE") */
   countryCode?: string;
@@ -79,9 +67,7 @@ interface RadarChartProps {
   axisMeta?: RadarAxisMeta[];
 }
 
-// ─── Helpers ────────────────────────────────────────────────────────
-
-/** Split a label into multiple lines. First splits at " / ", then word-wraps any long segments. */
+/** Splits at " / " first, then word-wraps segments longer than LABEL_MAX_CHARS. */
 function wrapLabel(text: string): string[] {
   const segments = text.includes(" / ") ? text.split(" / ") : [text];
   const lines: string[] = [];
@@ -91,7 +77,6 @@ function wrapLabel(text: string): string[] {
       lines.push(segment);
       continue;
     }
-    // Word-wrap this segment
     const words = segment.split(" ");
     let current = "";
     for (const word of words) {
@@ -106,8 +91,6 @@ function wrapLabel(text: string): string[] {
   }
   return lines;
 }
-
-// ─── Tooltip ────────────────────────────────────────────────────────
 
 function fmtScore(v: number | null | undefined): string {
   return formatScore(v ?? null);
@@ -133,7 +116,7 @@ function RadarTooltip({
 }) {
   const ref = useRef<HTMLDivElement>(null);
 
-  // Viewport-clamped positioning
+  // Estimated size; flips to the other side of the cursor near viewport edges.
   const style = useMemo(() => {
     const pad = 16;
     const approxW = 260;
@@ -185,9 +168,7 @@ function RadarTooltip({
   );
 }
 
-// ─── Wedge geometry ─────────────────────────────────────────────────
-
-/** Builds an SVG path for a pie-slice wedge around axis `index`. */
+/** Pie-slice path centered on axis `index`, used as the hover and click target. */
 function buildWedge(
   index: number,
   n: number,
@@ -204,11 +185,9 @@ function buildWedge(
   const y1 = cy + reach * Math.sin(a1);
   const x2 = cx + reach * Math.cos(a2);
   const y2 = cy + reach * Math.sin(a2);
-  // Arc: large-arc=0 since halfStep < π, sweep=1 for clockwise
+  // large-arc=0: the wedge spans 2π/n, which is under π for n >= 3. sweep=1 is clockwise.
   return `M ${cx} ${cy} L ${x1} ${y1} A ${reach} ${reach} 0 0 1 ${x2} ${y2} Z`;
 }
-
-// ─── Component ──────────────────────────────────────────────────────
 
 export const RadarChart = memo(function RadarChart({
   axes,
@@ -222,12 +201,11 @@ export const RadarChart = memo(function RadarChart({
 }: RadarChartProps) {
   const router = useRouter();
 
-  // ── Interaction state (all hooks MUST run before any early return) ──
+  // All hooks must run before the early returns below.
   const [hoveredAxis, setHoveredAxis] = useState<number | null>(null);
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
   const touchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // ── Safety invariant: filter out undefined/invalid axis entries ──
   const safeAxes = useMemo(
     () =>
       axes.filter(
@@ -239,13 +217,11 @@ export const RadarChart = memo(function RadarChart({
     [axes],
   );
 
-  // Resolve canonical labels from slugs — the ONLY label resolution path
   const resolvedAxes = useMemo(
     () =>
       safeAxes.map((a) => {
         const shortLabel = formatAxisShort(a.slug);
         const fullLabel = formatAxisFull(a.slug);
-        // Clamp value to [0, 1] and replace NaN/Infinity with null
         const safeValue =
           a.value === null || a.value === undefined || !Number.isFinite(a.value)
             ? null
@@ -257,7 +233,6 @@ export const RadarChart = memo(function RadarChart({
 
   const n = resolvedAxes.length;
 
-  // Radius from authoritative constant
   const radius = RADAR_RADIUS;
   const vbCenterX = VB_SIZE / 2;
   const vbCenterY = VB_SIZE / 2;
@@ -302,7 +277,6 @@ export const RadarChart = memo(function RadarChart({
     [buildPath, compareAxes],
   );
 
-  // Multi-country overlay paths
   const overlayPaths = useMemo(() => {
     if (!overlays || overlays.length === 0) return [];
     return overlays.map((ov) => ({
@@ -312,7 +286,6 @@ export const RadarChart = memo(function RadarChart({
     }));
   }, [buildPath, overlays]);
 
-  // ── Interaction handlers ──
   const wedgeReach = radius * 1.15;
 
   const handleAxisHover = useCallback((index: number) => {
@@ -327,17 +300,16 @@ export const RadarChart = memo(function RadarChart({
     setHoveredAxis(null);
   }, []);
 
-  // Touch support: show tooltip on tap, auto-dismiss after 2s
+  // Touch has no mouseleave, so a tap shows the tooltip for 2s.
   const handleAxisTouch = useCallback(
     (e: React.TouchEvent, index: number) => {
-      // Prevent immediate click-through on touch devices
+      // Stop the synthesized click, which would navigate on the first tap.
       e.preventDefault();
       const touch = e.touches[0];
       if (touch) {
         setMousePos({ x: touch.clientX, y: touch.clientY });
       }
       setHoveredAxis(index);
-      // Clear any previous auto-dismiss timer
       if (touchTimerRef.current) clearTimeout(touchTimerRef.current);
       touchTimerRef.current = setTimeout(() => setHoveredAxis(null), 2000);
     },
@@ -365,7 +337,6 @@ export const RadarChart = memo(function RadarChart({
     [handleAxisClick],
   );
 
-  // ── Tooltip data computation ──
   const tooltipData: TooltipData | null = useMemo(() => {
     if (hoveredAxis === null) return null;
     const axis = resolvedAxes[hoveredAxis];
@@ -389,9 +360,7 @@ export const RadarChart = memo(function RadarChart({
     };
   }, [hoveredAxis, resolvedAxes, axisMeta, euMean]);
 
-  // ── Early return AFTER all hooks ──
   if (n === 0) return null;
-  // ── Early returns AFTER all hooks ──
   if (axes.length === 0 || safeAxes.length === 0) return null;
 
   const svg = (
@@ -411,7 +380,7 @@ export const RadarChart = memo(function RadarChart({
           : "Radar chart showing multi-axis profile"
       }
     >
-      {/* Grid rings — uniform stroke, opacity-based hierarchy */}
+      {/* Grid rings share one stroke width; opacity sets the outer ring apart. */}
       {GRID_RINGS.map((r) => (
         <polygon
           key={r}
@@ -427,7 +396,6 @@ export const RadarChart = memo(function RadarChart({
         />
       ))}
 
-      {/* Grid spokes */}
       {resolvedAxes.map((_, i) => {
         const p = polarToXY(1, i);
         return (
@@ -445,7 +413,6 @@ export const RadarChart = memo(function RadarChart({
         );
       })}
 
-      {/* Ring scale labels */}
       {GRID_RINGS.map((r) => (
         <text
           key={r}
@@ -463,7 +430,6 @@ export const RadarChart = memo(function RadarChart({
         </text>
       ))}
 
-      {/* EU Mean polygon (reference) */}
       {euMeanPath && (
         <path
           d={euMeanPath}
@@ -477,7 +443,6 @@ export const RadarChart = memo(function RadarChart({
         />
       )}
 
-      {/* Comparison polygon — dashed, clearly visible baseline reference */}
       {comparePath && (
         <path
           d={comparePath}
@@ -492,7 +457,6 @@ export const RadarChart = memo(function RadarChart({
         />
       )}
 
-      {/* Multi-country overlay polygons */}
       {overlayPaths.map((ov, i) => (
         <path
           key={ov.label}
@@ -508,7 +472,6 @@ export const RadarChart = memo(function RadarChart({
         />
       ))}
 
-      {/* Primary polygon — solid accent, clearly visible fill */}
       <path
         d={primaryPath}
         fill="var(--color-accent)"
@@ -520,7 +483,6 @@ export const RadarChart = memo(function RadarChart({
         vectorEffect="non-scaling-stroke"
       />
 
-      {/* Hovered axis edge highlight */}
       {hoveredAxis !== null && resolvedAxes[hoveredAxis]?.value != null && (
         <line
           x1={vbCenterX}
@@ -535,7 +497,6 @@ export const RadarChart = memo(function RadarChart({
         />
       )}
 
-      {/* Data points — enlarge on hover */}
       {resolvedAxes.map((axis, i) => {
         if (axis.value === null) return null;
         const p = polarToXY(axis.value, i);
@@ -554,7 +515,6 @@ export const RadarChart = memo(function RadarChart({
         );
       })}
 
-      {/* Comparison data points */}
       {compareAxes && compareAxes.length > 0 && compareAxes.map((axis, i) => {
         if (axis?.value == null) return null;
         const p = polarToXY(axis.value, i);
@@ -572,7 +532,6 @@ export const RadarChart = memo(function RadarChart({
         );
       })}
 
-      {/* Axis labels — dim non-hovered on interaction */}
       {resolvedAxes.map((axis, i) => {
         const labelPoint = polarToXY(LABEL_OFFSET, i);
         const lines = wrapLabel(axis.label);
@@ -616,7 +575,7 @@ export const RadarChart = memo(function RadarChart({
         );
       })}
 
-      {/* Interactive wedge overlay — transparent pie-slice hit areas per axis */}
+      {/* Transparent wedges go last so they sit on top and receive hover, touch and click. */}
       <defs>
         <style>{`
           .radar-wedge:focus-visible {
@@ -646,7 +605,6 @@ export const RadarChart = memo(function RadarChart({
         />
       ))}
 
-      {/* Legend — positioned below chart */}
       {hasLegend && (
         <g>
           {label && (

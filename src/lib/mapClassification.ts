@@ -1,38 +1,18 @@
-// ============================================================================
-// ISI Map Classification — Deterministic score-to-color mapping
-// ============================================================================
-//
-// Pure functions. No side effects. No state. No external imports.
-//
-// Band thresholds follow HHI concentration convention:
-//   null/NaN → No data        (#f3f4f6)  stone-100
-//   < 0.15   → Unconcentrated (#dbeafe)  blue-100
-//   0.15–0.24 → Mildly        (#60a5fa)  blue-400
-//   0.25–0.49 → Moderately    (#2563eb)  blue-600
-//   ≥ 0.50   → Highly         (#1e3a5f)  navy-800
-//
-// Sequential blue palette: light → dark correlates with low → high
-// concentration. Perceptually ordered, colourblind-safe, print-friendly.
-// ============================================================================
-
-// ─── Thresholds ─────────────────────────────────────────────────────
+// Map bands use the HHI concentration thresholds. The palette is sequential
+// blue, light to dark as concentration rises, so the order stays readable for
+// colourblind viewers and in print.
 
 const T_MILD = 0.15;
 const T_MODERATE = 0.25;
 const T_HIGH = 0.50;
 
-// ─── Color Palette — Sequential Blues ───────────────────────────────
-// Aligned with the institutional navy design system.
-// Each step has clear perceptual distance from its neighbors.
-// Uses CSS custom properties so dark mode can override fills.
+// CSS custom properties so dark mode can override the fills.
 
 const C_UNCONCENTRATED = "var(--color-map-fill-unconcentrated)";
 const C_MILD           = "var(--color-map-fill-mild)";
 const C_MODERATE       = "var(--color-map-fill-moderate)";
 const C_HIGH           = "var(--color-map-fill-high)";
 const C_NO_DATA        = "var(--color-map-fill-nodata)";
-
-// ─── Classification Bands ───────────────────────────────────────────
 
 export type ClassificationBand =
   | "unconcentrated"
@@ -41,12 +21,7 @@ export type ClassificationBand =
   | "highly_concentrated"
   | "no_data";
 
-// ─── Score → Fill Color ─────────────────────────────────────────────
-
-/**
- * Deterministic: same input always produces same output.
- * Handles null, undefined, NaN, Infinity gracefully.
- */
+/** null, undefined, NaN and Infinity all map to the no-data fill. */
 export function classify(score: number | null | undefined): string {
   if (score === null || score === undefined || !Number.isFinite(score)) {
     return C_NO_DATA;
@@ -56,8 +31,6 @@ export function classify(score: number | null | undefined): string {
   if (score < T_HIGH) return C_MODERATE;
   return C_HIGH;
 }
-
-// ─── Score → Band Enum ──────────────────────────────────────────────
 
 export function classifyBand(
   score: number | null | undefined,
@@ -70,8 +43,6 @@ export function classifyBand(
   if (score < T_HIGH) return "moderately_concentrated";
   return "highly_concentrated";
 }
-
-// ─── Band → Human Label ─────────────────────────────────────────────
 
 export function classificationBandLabel(band: ClassificationBand): string {
   switch (band) {
@@ -88,8 +59,6 @@ export function classificationBandLabel(band: ClassificationBand): string {
   }
 }
 
-// ─── Legend Items ────────────────────────────────────────────────────
-
 export interface LegendItem {
   readonly color: string;
   readonly label: string;
@@ -103,8 +72,6 @@ export const LEGEND_ITEMS: readonly LegendItem[] = [
   { color: C_HIGH, label: "\u2265 0.50", band: "highly_concentrated" },
   { color: C_NO_DATA, label: "No data", band: "no_data" },
 ] as const;
-
-// ─── Display Formatters ─────────────────────────────────────────────
 
 /** Format score to 4 decimal places, or em-dash for null. */
 export function formatMapScore(score: number | null | undefined): string {

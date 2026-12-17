@@ -29,10 +29,6 @@ import type {
   ScoreClassification,
 } from "@/lib/types";
 
-// ═══════════════════════════════════════════════════════════════════════
-// Constants
-// ═══════════════════════════════════════════════════════════════════════
-
 const SHIFT_OPTIONS = [-0.20, -0.10, -0.05, 0, 0.05, 0.10, 0.20] as const;
 
 const SHIFT_LABELS: Record<number, string> = {
@@ -49,14 +45,6 @@ const DEBOUNCE_MS = 100;
 const RETRY_DELAYS = [800, 2400] as const;
 const MAX_AUTO_RETRIES = 2;
 const MAX_TIMELINE_ENTRIES = 10;
-
-// ═══════════════════════════════════════════════════════════════════════
-// Structural Shock Presets — sourced from scenarioPresets registry
-// ═══════════════════════════════════════════════════════════════════════
-
-// ═══════════════════════════════════════════════════════════════════════
-// State Machine
-// ═══════════════════════════════════════════════════════════════════════
 
 type ScenarioState =
   | { status: "IDLE" }
@@ -81,10 +69,6 @@ type ServiceState = "IDLE" | "COMPUTING" | "SUCCESS" | "RETRYING" | "SERVICE_DOW
 function getServiceStatus(state: ScenarioState): ServiceState {
   return state.status;
 }
-
-// ═══════════════════════════════════════════════════════════════════════
-// Runtime Validation
-// ═══════════════════════════════════════════════════════════════════════
 
 function isFiniteOrNull(v: unknown): v is number | null {
   return v === null || (typeof v === "number" && Number.isFinite(v));
@@ -123,10 +107,6 @@ function isValidScenarioResponse(r: unknown): r is ScenarioResponse {
   );
 }
 
-// ═══════════════════════════════════════════════════════════════════════
-// Helpers
-// ═══════════════════════════════════════════════════════════════════════
-
 const _loggedErrors = new Set<string>();
 const _isDev = typeof process !== "undefined" && process.env?.NODE_ENV !== "production";
 function logOnce(key: string, ...args: unknown[]) {
@@ -138,10 +118,6 @@ function logOnce(key: string, ...args: unknown[]) {
 function classifyErrorLocal(err: unknown): FailureKind {
   return classifyFetchError(err);
 }
-
-// ═══════════════════════════════════════════════════════════════════════
-// Props
-// ═══════════════════════════════════════════════════════════════════════
 
 interface TimelineEntry {
   id: string;
@@ -159,10 +135,6 @@ interface ScenarioLaboratoryProps {
   totalRanked: number;
 }
 
-// ═══════════════════════════════════════════════════════════════════════
-// Component
-// ═══════════════════════════════════════════════════════════════════════
-
 export function ScenarioLaboratory({
   country,
   baselineRank,
@@ -172,7 +144,6 @@ export function ScenarioLaboratory({
   const { toast } = useToast();
   const code = country.country;
 
-  // ── Scenario state ──
   const [scenarioState, setScenarioState] = useState<ScenarioState>({ status: "IDLE" });
   const [failureInfo, setFailureInfo] = useState<{
     timestamp: string | null;
@@ -184,10 +155,9 @@ export function ScenarioLaboratory({
   const serviceState = getServiceStatus(scenarioState);
   const showingCached = getCachedData(scenarioState) !== null;
 
-  // ── Adjustments state ──
   const [adjustments, setAdjustments] = useState<Record<AxisSlug, number>>(() => {
     const init: Record<string, number> = {};
-    for (const slug of ALL_AXIS_SLUGS) init[slug] = 0;          // default ALL to 0
+    for (const slug of ALL_AXIS_SLUGS) init[slug] = 0;
     for (const slug of ALL_AXIS_SLUGS) {
       const param = searchParams.get(slug);
       if (param !== null) {
@@ -201,7 +171,7 @@ export function ScenarioLaboratory({
   const lastSuccessRef = useRef<ScenarioResponse | null>(null);
   const [activePresetLabel, setActivePresetLabel] = useState<string | null>(null);
 
-  // ── Timeline (hydration-safe: read sessionStorage in useEffect, not initializer) ──
+  // Loaded in an effect, not the state initializer, to avoid a hydration mismatch.
   const [timeline, setTimeline] = useState<TimelineEntry[]>([]);
   const timelineHydrated = useRef(false);
   useEffect(() => {
@@ -223,7 +193,6 @@ export function ScenarioLaboratory({
   const retryCountRef = useRef(0);
   const retryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // ── Persist timeline ──
   useEffect(() => {
     if (typeof window === "undefined") return;
     try {
@@ -231,7 +200,6 @@ export function ScenarioLaboratory({
     } catch { /* quota exceeded */ }
   }, [timeline, code]);
 
-  // ── Derived ──
   const baselineRadarAxes = useMemo(
     () => country.axes.map((a) => ({ slug: a.axis_slug, value: a.score })),
     [country],
@@ -252,7 +220,7 @@ export function ScenarioLaboratory({
     serviceState === "RETRYING" ||
     serviceState === "COMPUTING";
 
-  // ── URL sync (lightweight — bypasses Next.js router) ──
+  // history.replaceState instead of the Next.js router, so slider moves don't trigger navigation.
   const urlRafRef = useRef(0);
   useEffect(() => {
     cancelAnimationFrame(urlRafRef.current);
@@ -268,8 +236,7 @@ export function ScenarioLaboratory({
     return () => cancelAnimationFrame(urlRafRef.current);
   }, [adjustments, code]);
 
-  // ── Core fetch with retry ──
-  // Use a ref for the recursive self-reference to avoid accessing before declaration
+  // The retry timer calls through a ref because the callback can't reference itself.
   const executeRef = useRef<(adj: Record<string, number>, isRetry: boolean) => Promise<void>>(undefined);
   const executeScenarioRequest = useCallback(
     async (adj: Record<string, number>, isRetry: boolean) => {
@@ -292,7 +259,6 @@ export function ScenarioLaboratory({
 
         lastSuccessRef.current = result;
         retryCountRef.current = 0;
-        // Batch all state updates together
         setScenarioState({ status: "SUCCESS", data: result });
         setFailureInfo({ timestamp: null, status: null, message: null });
 
@@ -347,7 +313,6 @@ export function ScenarioLaboratory({
     executeRef.current = executeScenarioRequest;
   }, [executeScenarioRequest]);
 
-  // ── Debounced trigger ──
   const runScenario = useCallback(
     (adj: Record<string, number>) => {
       if (debounceRef.current) clearTimeout(debounceRef.current);
@@ -376,7 +341,6 @@ export function ScenarioLaboratory({
     };
   }, []);
 
-  // ── Actions ──
   const retrySimulation = useCallback(() => {
     retryCountRef.current = 0;
     setScenarioState({ status: "IDLE" });
@@ -417,7 +381,6 @@ export function ScenarioLaboratory({
     setActivePresetLabel(entry.presetLabel);
   }, []);
 
-  // ── Derived data ──
   const simulatedRadarAxes = useMemo(() => {
     if (!scenario?.simulated?.axes) return null;
     return Object.entries(scenario.simulated.axes).map(([key, score]) => ({
@@ -435,7 +398,7 @@ export function ScenarioLaboratory({
     );
   }, [country, scenario]);
 
-  // Dev-only: warn when backend classification doesn't match composite score
+  // Dev-only check. The UI always shows the backend's classification as returned.
   useEffect(() => {
     if (!_isDev || !scenario?.simulated) return;
     const comp = scenario.simulated.composite;
@@ -489,11 +452,6 @@ export function ScenarioLaboratory({
 
   const showSimulated = hasAdjustments && scenario !== null && serviceState === "SUCCESS";
 
-  // ═══════════════════════════════════════════════════════════════════
-  // RENDER
-  // ═══════════════════════════════════════════════════════════════════
-
-  // ── Contribution summary helpers ──
   const mainDriver = decomposition
     ? [...decomposition].sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta))[0] ?? null
     : null;
@@ -506,9 +464,7 @@ export function ScenarioLaboratory({
   return (
     <div className="mt-6 space-y-6">
 
-      {/* ═══ 1. RESULTS SUMMARY ═══ */}
       <section className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
-        {/* Composite */}
         <div className="rounded border border-border-primary bg-surface-tertiary px-4 py-3">
           <p className="text-[10px] font-medium uppercase tracking-[0.12em] text-text-quaternary">
             {showSimulated ? "Simulated Composite" : "Baseline Composite"}
@@ -520,7 +476,6 @@ export function ScenarioLaboratory({
           </p>
         </div>
 
-        {/* Delta */}
         <div className="rounded border border-border-primary bg-surface-tertiary px-4 py-3">
           <p className="text-[10px] font-medium uppercase tracking-[0.12em] text-text-quaternary">
             Delta vs. Baseline
@@ -542,7 +497,6 @@ export function ScenarioLaboratory({
           )}
         </div>
 
-        {/* Rank */}
         <div className="rounded border border-border-primary bg-surface-tertiary px-4 py-3">
           <p className="text-[10px] font-medium uppercase tracking-[0.12em] text-text-quaternary">
             {showSimulated ? "Simulated Rank" : "Baseline Rank"}
@@ -560,8 +514,8 @@ export function ScenarioLaboratory({
               const sim = scenario.simulated.rank;
               if (base == null || sim == null || base === sim) return null;
               const shift = base - sim;
-              // shift > 0 → sim rank is numerically lower → MORE concentrated → BAD (red)
-              // shift < 0 → sim rank is numerically higher → LESS concentrated → GOOD (green)
+              // Rank 1 is the most concentrated, so shift > 0 (rank number fell)
+              // is a worse outcome and shift < 0 a better one.
               return (
                 <span className={`font-mono text-[13px] font-medium ${shift > 0 ? "text-deviation-positive" : "text-deviation-negative"}`}>
                   {shift > 0 ? "↑" : "↓"}{Math.abs(shift)}
@@ -571,7 +525,6 @@ export function ScenarioLaboratory({
           </div>
         </div>
 
-        {/* Classification */}
         <div className={`rounded border px-4 py-3 ${
           classificationChanged
             ? "border-l-2 border-l-accent border-border-primary bg-surface-tertiary"
@@ -605,7 +558,6 @@ export function ScenarioLaboratory({
         </div>
       </section>
 
-      {/* Per-axis results (compact) — always visible */}
       <section className="rounded border border-border-primary bg-surface-tertiary px-4 py-3">
         <p className="text-[10px] font-medium uppercase tracking-[0.12em] text-text-quaternary">
           {showSimulated ? "Per-Axis Results" : "Baseline Per-Axis Scores"}
@@ -641,7 +593,6 @@ export function ScenarioLaboratory({
         </div>
       </section>
 
-      {/* ═══ 2. STRUCTURAL SHOCK PRESETS ═══ */}
       <section>
         <h3 className="text-[10px] font-medium uppercase tracking-[0.14em] text-text-quaternary">
           Structural Shock Presets
@@ -683,7 +634,6 @@ export function ScenarioLaboratory({
             );
           })}
         </div>
-        {/* Scenario explanation panel */}
         {activePresetLabel && (() => {
           const activePreset = SCENARIO_PRESETS.find((p) => p.label === activePresetLabel);
           const explanation = activePreset ? getScenarioExplanation(activePreset.id) : null;
@@ -726,7 +676,6 @@ export function ScenarioLaboratory({
         })()}
       </section>
 
-      {/* ═══ 3. AXIS-LEVEL ADJUSTMENTS ═══ */}
       <section>
         <h3 className="text-[10px] font-medium uppercase tracking-[0.14em] text-text-quaternary">
           Axis-Level Adjustments
@@ -787,7 +736,6 @@ export function ScenarioLaboratory({
         </div>
       </section>
 
-      {/* ═══ 4. ACTIONS ═══ */}
       <div className="flex flex-wrap items-center gap-2">
         <button
           type="button"
@@ -822,7 +770,6 @@ export function ScenarioLaboratory({
         )}
       </div>
 
-      {/* ═══ FAILURE PANEL ═══ */}
       {(serviceState === "SERVICE_DOWN" || serviceState === "ERROR") && (
         <div role="alert" className="rounded border border-border-primary bg-surface-tertiary px-4 py-3">
           <p className="text-[13px] font-medium text-text-secondary">
@@ -868,9 +815,7 @@ export function ScenarioLaboratory({
         </div>
       )}
 
-      {/* ═══ 5. RADAR + CONTRIBUTION BREAKDOWN ═══ */}
       <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
-        {/* Radar Chart */}
         <div className="relative flex flex-col rounded border border-border-primary px-4 py-4 sm:px-5 sm:py-5">
           <p className="text-[10px] font-medium uppercase tracking-[0.12em] text-text-quaternary">
             {showSimulated ? "Baseline vs. Simulated" : "Baseline Profile"}
@@ -892,7 +837,6 @@ export function ScenarioLaboratory({
           </div>
         </div>
 
-        {/* Contribution Breakdown */}
         {showSimulated && decomposition ? (
           <div className="rounded border border-border-primary px-4 py-3">
             <p className="text-[10px] font-medium uppercase tracking-[0.12em] text-text-quaternary">
@@ -912,7 +856,6 @@ export function ScenarioLaboratory({
                 </span>
               </p>
             )}
-            {/* Main driver / offsetting summary */}
             {mainDriver && (
               <p className="mt-1 text-[11px] text-text-tertiary">
                 Main driver: <span className="font-medium text-text-secondary">{mainDriver.label}</span>
@@ -960,7 +903,6 @@ export function ScenarioLaboratory({
         )}
       </div>
 
-      {/* ═══ 6. TIMELINE ═══ */}
       {timeline.length > 0 && (
         <section>
           <p className="text-[10px] font-medium uppercase tracking-[0.12em] text-text-quaternary">
@@ -1010,7 +952,6 @@ export function ScenarioLaboratory({
         </section>
       )}
 
-      {/* ═══ Institutional Note ═══ */}
       <p className="text-[11px] leading-relaxed text-text-quaternary">
         Simulation results are computed server-side and reflect proportional adjustments
         to HHI concentration indices.

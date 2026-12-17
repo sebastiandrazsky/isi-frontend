@@ -4,25 +4,22 @@ import { memo, useId } from "react";
 import { formatScore } from "@/lib/presentation";
 
 /**
- * SVG-based histogram for composite score distribution.
- * Visual reference: ECB Statistical Bulletin × IMF Working Paper charts.
+ * SVG histogram of composite scores, styled after ECB Statistical Bulletin
+ * and IMF Working Paper charts.
  *
- * Overlap-prevention strategy:
- * ─────────────────────────────
- * 1. Top region is a dedicated label strip (above chart area) for
- *    mean/N-count text. No bars or markers intrude into this strip.
- * 2. Markers (mean ◆, highlight ▼) sit at the chart-area top edge,
- *    never above or below each other's Y range.
- * 3. Count labels above bars are suppressed when they would collide
- *    with an adjacent count label, a vertical marker line, or when
- *    the bar is too short.
- * 4. Median label is placed inside the chart area, nudged to avoid
- *    both mean and highlight lines.
- * 5. Bottom axis uses three non-overlapping rows with full horizontal
- *    collision detection: ticks → band labels → highlight label.
+ * Labels are placed so they never overlap:
+ * 1. A strip above the chart area holds the mean and N-count text. Bars and
+ *    markers never enter it.
+ * 2. The highlight marker (▼) sits on the top edge of the chart area.
+ * 3. A bar's count label is hidden when the bar is too short, when it sits
+ *    near a marker line, or when it would collide with a neighbouring count.
+ * 4. The median label sits inside the chart area, nudged away from the mean
+ *    and highlight lines.
+ * 5. The bottom axis has three rows (ticks, band labels, highlight label),
+ *    each checked for horizontal collisions.
  */
 
-/* ── Band colours — use CSS variables for dark mode support ────── */
+// CSS variables so the band colours follow dark mode
 const BAND_TINTS = {
   unconcentrated: "var(--color-band-tint-unconcentrated)",
   mild: "var(--color-band-tint-mild)",
@@ -67,7 +64,6 @@ export const DistributionHistogram = memo(function DistributionHistogram({
   const max = 1;
   const binWidth = (max - min) / binCount;
 
-  // Build bins
   const bins: { start: number; end: number; count: number }[] = [];
   for (let i = 0; i < binCount; i++) {
     bins.push({
@@ -84,7 +80,6 @@ export const DistributionHistogram = memo(function DistributionHistogram({
 
   const maxCount = Math.max(...bins.map((b) => b.count), 1);
 
-  /* ── Layout constants ────────────────────────────────────────── */
   const topStrip = 22;
   const paddingLeft = 42;
   const paddingRight = 18;
@@ -102,13 +97,12 @@ export const DistributionHistogram = memo(function DistributionHistogram({
   const yScale = (count: number) =>
     chartTop + chartHeight - (count / maxCount) * chartHeight;
 
-  // Highlighted bin
   const highlightBinIdx =
     highlight != null
       ? Math.min(Math.floor((highlight - min) / binWidth), binCount - 1)
       : -1;
 
-  // Smart y-axis ticks (integers only, even spacing)
+  // Integer y-axis ticks at an even step
   const yTicks: number[] = [];
   if (maxCount <= 4) {
     for (let i = 1; i <= maxCount; i++) yTicks.push(i);
@@ -122,7 +116,6 @@ export const DistributionHistogram = memo(function DistributionHistogram({
   const highlightX = highlight != null ? xScale(highlight) : null;
   const medianX = median != null ? xScale(median) : null;
 
-  // Collision helper
   const nearMarker = (x: number, radius: number) => {
     if (meanX != null && Math.abs(x - meanX) < radius) return true;
     if (highlightX != null && Math.abs(x - highlightX) < radius) return true;
@@ -148,7 +141,6 @@ export const DistributionHistogram = memo(function DistributionHistogram({
         </linearGradient>
       </defs>
 
-      {/* ── Classification band background zones ───────────────── */}
       {[
         { from: 0, to: 0.15, band: "unconcentrated" as const },
         { from: 0.15, to: 0.25, band: "mild" as const },
@@ -166,7 +158,6 @@ export const DistributionHistogram = memo(function DistributionHistogram({
         />
       ))}
 
-      {/* ── Threshold lines (vertical dashed) ──────────────────── */}
       {[0.15, 0.25, 0.5].map((v) => (
         <line
           key={v}
@@ -180,7 +171,6 @@ export const DistributionHistogram = memo(function DistributionHistogram({
         />
       ))}
 
-      {/* ── Horizontal gridlines + left-axis labels ────────────── */}
       {yTicks.map((count) => {
         const y = yScale(count);
         return (
@@ -207,7 +197,6 @@ export const DistributionHistogram = memo(function DistributionHistogram({
         );
       })}
 
-      {/* ── Histogram bars ─────────────────────────────────────── */}
       {bins.map((bin, i) => {
         if (bin.count === 0) return null;
         const isHighlighted = i === highlightBinIdx;
@@ -256,7 +245,6 @@ export const DistributionHistogram = memo(function DistributionHistogram({
         );
       })}
 
-      {/* ── Mean line + label ──────────────────────────────────── */}
       {mean != null && meanX != null && (
         <g>
           <line
@@ -299,7 +287,6 @@ export const DistributionHistogram = memo(function DistributionHistogram({
         </g>
       )}
 
-      {/* ── Median line + label ────────────────────────────────── */}
       {median != null && medianX != null && (
         <g>
           <line
@@ -344,7 +331,6 @@ export const DistributionHistogram = memo(function DistributionHistogram({
         </g>
       )}
 
-      {/* ── Highlight marker (country) ─────────────────────────── */}
       {highlight != null && highlightX != null && (
         <g>
           <line
@@ -367,7 +353,6 @@ export const DistributionHistogram = memo(function DistributionHistogram({
         </g>
       )}
 
-      {/* ── X-axis baseline ────────────────────────────────────── */}
       <line
         x1={paddingLeft}
         y1={baseline}
@@ -377,7 +362,6 @@ export const DistributionHistogram = memo(function DistributionHistogram({
         strokeWidth={1}
       />
 
-      {/* ── Left axis line ─────────────────────────────────────── */}
       <line
         x1={paddingLeft}
         y1={chartTop}
@@ -387,7 +371,6 @@ export const DistributionHistogram = memo(function DistributionHistogram({
         strokeWidth={0.5}
       />
 
-      {/* ── N-count badge (top-right, inside top strip) ────────── */}
       <text
         x={svgWidth - paddingRight}
         y={topStrip - 6}
@@ -400,7 +383,6 @@ export const DistributionHistogram = memo(function DistributionHistogram({
         N = {scores.length}
       </text>
 
-      {/* ── Bottom axis: ticks → band labels → highlight label ─── */}
       {(() => {
         const row1Y = baseline + 12;
         const row2Y = baseline + 25;
@@ -429,7 +411,6 @@ export const DistributionHistogram = memo(function DistributionHistogram({
 
         return (
           <>
-            {/* Row 1: Tick marks + numeric values */}
             {tickXPositions.map(({ v, x: tx }, idx) => {
               const hideHL =
                 hlX != null && overlaps(tx, tickHW(v), hlX, hlHalfW);
@@ -465,7 +446,6 @@ export const DistributionHistogram = memo(function DistributionHistogram({
               );
             })}
 
-            {/* Row 2: Classification band labels */}
             {bands.map(({ cx, label, color }) => {
               const bx = xScale(cx);
               const hideHL =
@@ -499,7 +479,6 @@ export const DistributionHistogram = memo(function DistributionHistogram({
               );
             })}
 
-            {/* Row 3: Highlight country label */}
             {highlight != null && highlightLabel && hlX != null && (
               <g>
                 <rect

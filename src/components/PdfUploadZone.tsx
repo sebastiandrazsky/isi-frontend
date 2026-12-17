@@ -22,7 +22,6 @@ export function PdfUploadZone({
   const inputRef = useRef<HTMLInputElement>(null);
   const successTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
 
-  // Cleanup timeout on unmount
   useEffect(() => () => clearTimeout(successTimerRef.current), []);
 
   const upload = useCallback(

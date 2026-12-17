@@ -1,48 +1,27 @@
-// ============================================================================
-// ISI Frontend — Variance Decomposition Engine
-// ============================================================================
-// Computes cross-country variance contribution by axis.
-// Pure functions. No side effects. No API calls.
-//
-// Key empirical finding: Defence (~35%) + Logistics (~34%) explain ~69% of
-// cross-country variance in ISI scores across EU-27.
-// ============================================================================
+// Each axis's contribution to cross-country variance. On the EU-27 data,
+// defense (~35%) and logistics (~34%) together account for ~69%.
 
 import { ALL_AXIS_SLUGS, AXIS_FIELD_MAP, type AxisSlug } from "./axisRegistry";
 import type { ISICompositeCountry } from "./types";
 
-// ─── Types ──────────────────────────────────────────────────────────
-
 export interface AxisVarianceEntry {
-  /** Canonical axis slug */
   slug: AxisSlug;
-  /** Population variance of this axis across countries */
+  /** Population variance (divides by n) across countries */
   variance: number;
   /** Share of total cross-axis variance (0–1) */
   share: number;
   /** Coefficient of variation (σ / μ) */
   cv: number;
-  /** Minimum score observed */
   min: number;
-  /** Maximum score observed */
   max: number;
-  /** Arithmetic mean */
   mean: number;
   /** Number of countries with non-null scores */
   n: number;
 }
 
-// ─── Computation ────────────────────────────────────────────────────
-
 /**
- * Compute variance decomposition across all axes.
- *
- * For each axis:
- *   1. Extract non-null scores from all countries
- *   2. Compute population variance, mean, min, max, CV
- *   3. Compute share = axis_variance / sum_of_all_axis_variances
- *
- * Returns entries sorted by descending variance share (most dominant first).
+ * share = axis variance / sum of all axis variances. Axes with fewer than two
+ * scores get zeros. Returns entries sorted by share, largest first.
  */
 export function computeVarianceDecomposition(
   countries: ISICompositeCountry[],
@@ -89,7 +68,6 @@ export function computeVarianceDecomposition(
     });
   }
 
-  // Compute shares
   if (totalVariance > 0) {
     for (const entry of entries) {
       entry.share = entry.variance / totalVariance;
@@ -99,10 +77,6 @@ export function computeVarianceDecomposition(
   return entries.sort((a, b) => b.share - a.share);
 }
 
-/**
- * Compute composite variance across all countries.
- * Used as a reference for total cross-country dispersion.
- */
 export function computeCompositeVariance(
   countries: ISICompositeCountry[],
 ): { variance: number; stdDev: number; mean: number; n: number } {

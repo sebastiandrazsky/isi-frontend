@@ -74,10 +74,8 @@ export default async function EUAnalysisPage() {
   const median = composites.length > 0 ? computeMedian(composites) : null;
   const stdDev = composites.length > 0 ? computeStdDev(composites) : null;
 
-  // Variance decomposition
   const variance = decomposeVarianceByAxis(countries);
 
-  // Top 2 variance drivers
   const topDriver = variance[0] ?? null;
   const secondDriver = variance[1] ?? null;
   const topTwoShare =
@@ -85,7 +83,6 @@ export default async function EUAnalysisPage() {
       ? ((topDriver.share + secondDriver.share) * 100).toFixed(0)
       : null;
 
-  // Per-axis cohort means
   const axisMeans = Object.entries(AXIS_FIELD_MAP).map(([slug, field]) => {
     const values = scored
       .map((c) => (c as unknown as Record<string, unknown>)[field])
@@ -95,12 +92,10 @@ export default async function EUAnalysisPage() {
     return { slug: slug as AxisSlug, mean: m, stdDev: sd, count: values.length };
   });
 
-  // Highest and lowest axis means
   const sortedMeans = [...axisMeans].filter((a) => a.mean !== null).sort((a, b) => (b.mean ?? 0) - (a.mean ?? 0));
   const highestAxis = sortedMeans[0] ?? null;
   const lowestAxis = sortedMeans[sortedMeans.length - 1] ?? null;
 
-  // Cross-country dispersion: countries sorted by composite (most concentrated first)
   const topConcentrated = [...scored].sort((a, b) => (b.isi_composite ?? 0) - (a.isi_composite ?? 0)).slice(0, 5);
   const leastConcentrated = [...scored].sort((a, b) => (a.isi_composite ?? 0) - (b.isi_composite ?? 0)).slice(0, 5);
 
@@ -115,7 +110,6 @@ export default async function EUAnalysisPage() {
         }}
       />
       <main className="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-16">
-        {/* ── Header ── */}
         <div className="max-w-3xl pt-10">
           <Link href="/" className="inline-flex min-h-[44px] items-center text-[13px] text-text-tertiary hover:text-text-primary sm:min-h-0">
             ← Back to Overview
@@ -130,7 +124,6 @@ export default async function EUAnalysisPage() {
           </p>
         </div>
 
-        {/* ── Key Finding ── */}
         <section className="mt-10 rounded-md border-l-2 border-l-accent border border-border-primary bg-surface-tertiary p-5 sm:p-6">
           <h2 className="text-[10px] font-medium uppercase tracking-[0.14em] text-text-quaternary">
             Key Finding
@@ -156,7 +149,6 @@ export default async function EUAnalysisPage() {
           </p>
         </section>
 
-        {/* ── Cohort KPIs ── */}
         <section className="mt-10">
           <h2 className="text-[10px] font-medium uppercase tracking-[0.14em] text-text-quaternary">
             Cohort Summary
@@ -196,7 +188,6 @@ export default async function EUAnalysisPage() {
           </div>
         </section>
 
-        {/* ── Variance Decomposition Table ── */}
         <section className="mt-14">
           <h2 className="font-serif text-[22px] font-semibold tracking-tight text-text-primary sm:text-[26px]">
             Variance Decomposition by Axis
@@ -244,7 +235,6 @@ export default async function EUAnalysisPage() {
           </div>
         </section>
 
-        {/* ── Axis Means + Dispersion ── */}
         <section className="mt-14">
           <h2 className="font-serif text-[22px] font-semibold tracking-tight text-text-primary sm:text-[26px]">
             Axis-Level Cohort Averages
@@ -285,7 +275,6 @@ export default async function EUAnalysisPage() {
           </div>
         </section>
 
-        {/* ── Most & Least Concentrated ── */}
         <section className="mt-14 grid gap-6 md:grid-cols-2">
           <div>
             <h3 className="font-serif text-[18px] font-semibold text-text-primary">
@@ -341,7 +330,6 @@ export default async function EUAnalysisPage() {
           </div>
         </section>
 
-        {/* ── Analytical Note ── */}
         <section className="mt-14 border-l-2 border-l-border-secondary py-4 pl-5 pr-6">
           <h3 className="text-[10px] font-medium uppercase tracking-[0.14em] text-text-quaternary">
             Methodological Note
@@ -371,7 +359,6 @@ export default async function EUAnalysisPage() {
           </div>
         </section>
 
-        {/* ── Citation ── */}
         <section className="mt-10 mb-16">
           <CitationFooter />
         </section>

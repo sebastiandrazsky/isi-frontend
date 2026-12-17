@@ -7,7 +7,7 @@ const RESEARCH_DIR = join(process.cwd(), "public", "research");
 const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50 MB
 
 export async function POST(request: Request): Promise<NextResponse> {
-  // ── Auth guard — require UPLOAD_SECRET bearer token ──
+  // Disabled unless UPLOAD_SECRET is set; callers must send it as a bearer token.
   const secret = process.env.UPLOAD_SECRET;
   if (!secret) {
     return NextResponse.json(

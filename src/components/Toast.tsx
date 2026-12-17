@@ -2,10 +2,6 @@
 
 import { useState, useEffect, useCallback, createContext, useContext, useId } from "react";
 
-// ═══════════════════════════════════════════════════════════════════════
-// Types
-// ═══════════════════════════════════════════════════════════════════════
-
 interface ToastItem {
   id: string;
   message: string;
@@ -16,10 +12,6 @@ interface ToastContextValue {
   toast: (message: string, variant?: ToastItem["variant"]) => void;
 }
 
-// ═══════════════════════════════════════════════════════════════════════
-// Context
-// ═══════════════════════════════════════════════════════════════════════
-
 const ToastContext = createContext<ToastContextValue | null>(null);
 
 export function useToast(): ToastContextValue {
@@ -27,10 +19,6 @@ export function useToast(): ToastContextValue {
   if (!ctx) throw new Error("useToast must be used within <ToastProvider>");
   return ctx;
 }
-
-// ═══════════════════════════════════════════════════════════════════════
-// Provider
-// ═══════════════════════════════════════════════════════════════════════
 
 const DISMISS_MS = 2400;
 
@@ -53,7 +41,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   return (
     <ToastContext value={{ toast }}>
       {children}
-      {/* Toast container — fixed bottom-center, above mobile nav */}
+      {/* bottom-20 keeps toasts above the mobile nav */}
       <div
         aria-live="polite"
         aria-atomic="true"
@@ -67,10 +55,6 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   );
 }
 
-// ═══════════════════════════════════════════════════════════════════════
-// Bubble
-// ═══════════════════════════════════════════════════════════════════════
-
 function ToastBubble({
   item,
   onDismiss,
@@ -81,11 +65,11 @@ function ToastBubble({
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    // Trigger enter animation on next frame
+    // Defer to the next frame so the enter transition plays.
     const raf = requestAnimationFrame(() => setVisible(true));
     const timer = setTimeout(() => {
       setVisible(false);
-      // Wait for exit animation before removing
+      // Remove after the 200ms exit transition.
       setTimeout(() => onDismiss(item.id), 200);
     }, DISMISS_MS);
     return () => {

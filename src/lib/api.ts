@@ -1,15 +1,8 @@
-// ============================================================================
-// ISI API Client — Pure fetch wrapper over the ISI backend
-// ============================================================================
-// Uses NEXT_PUBLIC_API_URL environment variable for GET endpoints.
-// Scenario simulation uses the same-origin /api/scenario proxy.
-// Throws on non-200 responses. Returns typed data. No `any`.
+// Fetch wrapper for the ISI backend. GET endpoints read NEXT_PUBLIC_API_URL;
+// scenario simulation goes through the same-origin /api/scenario proxy.
 //
-// Caching strategy:
-//   Server-side fetches use next.revalidate=300 (5 min ISR).
-//   Data changes infrequently (backend re-materializes on schedule).
-//   This eliminates per-request round-trips while staying fresh.
-// ============================================================================
+// GETs revalidate every 300 s. The backend only re-materializes data on a
+// schedule, so a 5-minute cache saves per-request round-trips.
 
 import type {
   ISIComposite,
@@ -30,7 +23,6 @@ function getBaseUrl(): string {
         "Configure it in .env.local (e.g. http://localhost:8000)."
     );
   }
-  // Strip trailing slash
   return url.replace(/\/+$/, "");
 }
 
@@ -64,39 +56,29 @@ async function fetchJson<T>(path: string): Promise<T> {
   return res.json() as Promise<T>;
 }
 
-// ─── Endpoint wrappers ──────────────────────────────────────────────
-
-/** GET /isi — Composite ISI scores for all countries */
 export function fetchISI(): Promise<ISIComposite> {
   return fetchJson<ISIComposite>("/isi");
 }
 
-/** GET /country/{code} — Full country detail */
 export function fetchCountry(code: string): Promise<CountryDetail> {
   return fetchJson<CountryDetail>(`/country/${encodeURIComponent(code)}`);
 }
 
-/** GET /axes — Axis registry */
 export function fetchAxes(): Promise<AxisRegistryEntry[]> {
   return fetchJson<AxisRegistryEntry[]>("/axes");
 }
 
-/** GET /axis/{axis_id} — Full axis detail across all countries */
 export function fetchAxis(axisId: number): Promise<AxisDetail> {
   return fetchJson<AxisDetail>(`/axis/${axisId}`);
 }
 
-/** GET /country/{code}/history — Year-over-year history for a country */
 export function fetchHistory(code: string): Promise<CountryHistory> {
   return fetchJson<CountryHistory>(`/country/${encodeURIComponent(code)}/history`);
 }
 
-/** GET /methodology/versions — Methodology version registry */
 export function fetchMethodologyVersions(): Promise<MethodologyVersionsResponse> {
   return fetchJson<MethodologyVersionsResponse>("/methodology/versions");
 }
-
-// ─── Transport error classification ─────────────────────────────────
 
 export type FailureKind =
   | "ROUTE_MISSING"
@@ -112,8 +94,6 @@ export function classifyFetchError(err: unknown): FailureKind {
   return "SERVICE_ERROR";
 }
 
-// ─── Deduplicated console logging (dev only) ────────────────────────
-
 const isDev = typeof process !== "undefined" && process.env?.NODE_ENV !== "production";
 const _loggedKeys = new Set<string>();
 const MAX_LOGGED_KEYS = 200;
@@ -126,26 +106,20 @@ function logOnce(key: string, ...args: unknown[]) {
   console.error("[ISI Scenario]", ...args);
 }
 
-// ─── Scenario simulation (via same-origin proxy) ────────────────────
-
 /**
- * POST /api/scenario — Run scenario simulation via same-origin proxy.
+ * Run a scenario through the same-origin /api/scenario proxy.
  *
- * Contract (scenario-v1):
- *   { country: "SE", adjustments: { <AXIS_KEY>: float } }
+ * Payload (scenario-v1): { country: "SE", adjustments: { <AXIS_KEY>: float } }
  *
- * - Pre-flight validation blocks invalid payloads (no round-trip)
- * - Outgoing payload logged in dev before POST
- * - Client-side Zod validation of response shape
- * - 400 errors surface backend message, NEVER retried
- * - 500/502 → retryable by caller
+ * Invalid input throws ApiError(400) before any request is sent. A 400 from
+ * the backend carries its message and should not be retried; 500 and 502
+ * are retryable by the caller.
  */
 export async function fetchScenario(
   countryCode: string,
   adjustments: Record<string, number>,
   signal?: AbortSignal,
 ): Promise<ScenarioResponse> {
-  // ── Pre-flight validation — block invalid requests at source ──
   const validation = validateScenarioInput(countryCode, adjustments);
   if (!validation.valid) {
     const err = new ApiError(400, "/api/scenario", validation.reason);
@@ -177,7 +151,7 @@ export async function fetchScenario(
         else if (typeof parsed.error === "string") errorMessage = parsed.error;
         else if (typeof parsed.message === "string") errorMessage = parsed.message;
       } catch {
-        // text is already the message
+        // Not JSON; keep the raw text.
       }
 
       const err = new ApiError(res.status, "/api/scenario", errorMessage);

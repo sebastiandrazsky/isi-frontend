@@ -2,14 +2,11 @@ import type { ISICompositeCountry } from "@/lib/types";
 import { AXIS_FIELD_MAP, type AxisSlug } from "@/lib/axisRegistry";
 import { formatAxisShort, formatScore } from "@/lib/presentation";
 
-// ─── Axis definitions (derived from canonical registry) ─────────────
-
 interface AxisDef {
   slug: AxisSlug;
   field: keyof ISICompositeCountry;
 }
 
-// Short uppercase labels for compact matrix display — via presentation layer
 function matrixLabel(slug: AxisSlug): string {
   return formatAxisShort(slug).toUpperCase();
 }
@@ -26,8 +23,6 @@ const AXES: AxisDef[] = [
 const SCALE_MAX = 0.5;
 const GRIDLINES = [0.1, 0.2, 0.3, 0.4, 0.5];
 
-// ─── Mean computation ───────────────────────────────────────────────
-
 function computeAxisMean(
   countries: readonly ISICompositeCountry[],
   field: keyof ISICompositeCountry,
@@ -40,8 +35,6 @@ function computeAxisMean(
   if (values.length === 0) return null;
   return values.reduce((sum, v) => sum + v, 0) / values.length;
 }
-
-// ─── Component ──────────────────────────────────────────────────────
 
 interface SovereigntyMatrixProps {
   readonly countries: readonly ISICompositeCountry[];
@@ -57,14 +50,12 @@ export default function SovereigntyMatrix({
 
   return (
     <div className="w-full" role="figure" aria-label="Cohort Mean Axis Exposure matrix">
-      {/* Title */}
       <p
         className="text-[10px] font-medium uppercase tracking-[0.14em] text-stone-400"
       >
         Cohort Mean Axis Exposure
       </p>
 
-      {/* Rows */}
       <div className="mt-4 space-y-4">
         {rows.map((row, i) => {
           const pct =
@@ -73,7 +64,6 @@ export default function SovereigntyMatrix({
               : 0;
           return (
             <div key={row.label} className="stagger-item" style={{ animationDelay: `${i * 60}ms` }}>
-              {/* Label row */}
               <div className="flex items-baseline justify-between">
                 <div>
                   <span className="block text-[11px] font-medium tracking-[0.08em] text-stone-300">
@@ -88,9 +78,7 @@ export default function SovereigntyMatrix({
                 </span>
               </div>
 
-              {/* Bar track */}
               <div className="relative mt-1.5 h-[6px] rounded-[3px] bg-white/[0.08]">
-                {/* Gridlines */}
                 {GRIDLINES.map((v) => (
                   <div
                     key={v}
@@ -100,7 +88,6 @@ export default function SovereigntyMatrix({
                     }}
                   />
                 ))}
-                {/* Fill */}
                 {row.mean !== null && (
                   <div
                     className="absolute inset-y-0 left-0 rounded-[3px] bg-gradient-to-r from-stone-400/90 to-stone-300/80 transition-[width] duration-700 ease-out"
@@ -113,7 +100,6 @@ export default function SovereigntyMatrix({
         })}
       </div>
 
-      {/* Scale labels */}
       <div className="mt-2 flex justify-between">
         <span className="font-mono text-[9px] text-stone-500">0.00</span>
         <span className="font-mono text-[9px] text-stone-500">0.50</span>

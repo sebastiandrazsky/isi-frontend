@@ -15,7 +15,6 @@ interface PaperFileInfo {
 
 interface PaperCardProps {
   paper: PaperMeta;
-  /** Per-file existence/size info, keyed by filename */
   fileInfos: PaperFileInfo[];
 }
 
@@ -35,7 +34,6 @@ export function PaperCard({
       aria-labelledby={`title-${paper.id}`}
     >
       <div className="p-6 sm:p-8">
-        {/* ── Series label + badges ── */}
         <div className="flex flex-wrap items-center gap-2">
           <span className="rounded bg-badge-bg px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.1em] text-badge-fg">
             ISI Paper Series No. {paper.seriesNumber}
@@ -48,7 +46,6 @@ export function PaperCard({
           </span>
         </div>
 
-        {/* ── Title ── */}
         <h2
           id={`title-${paper.id}`}
           className="mt-4 font-serif text-[24px] font-semibold leading-snug tracking-tight text-text-primary sm:text-[28px]"
@@ -56,12 +53,10 @@ export function PaperCard({
           {paper.title}
         </h2>
 
-        {/* ── Subtitle ── */}
         <p className="mt-1.5 text-[15px] text-text-tertiary">
           {paper.subtitle}
         </p>
 
-        {/* ── Meta row ── */}
         <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-border-primary pt-5 text-[12px] text-text-quaternary">
           <span className="flex items-center gap-1.5">
             <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
@@ -83,7 +78,6 @@ export function PaperCard({
               {paper.pageCount} pages
             </span>
           )}
-          {/* File size badges — one per language */}
           {fileInfos.filter((f) => f.exists && f.sizeFormatted).map((f) => (
             <span key={f.filename} className="flex items-center gap-1.5">
               <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
@@ -94,7 +88,6 @@ export function PaperCard({
           ))}
         </div>
 
-        {/* ── DOI ── */}
         {paper.doiVersion ? (
           <div className="mt-4 flex flex-col gap-1">
             <span className="flex flex-wrap items-center gap-1.5 text-[12px]">
@@ -131,7 +124,6 @@ export function PaperCard({
           <p className="mt-4 text-[12px] italic text-text-quaternary">DOI pending</p>
         )}
 
-        {/* ── Abstract ── */}
         <div className="mt-6">
           <button
             type="button"
@@ -151,7 +143,7 @@ export function PaperCard({
             </svg>
             Abstract
           </button>
-          {/* Always render abstract in DOM for crawlers — toggle only controls visibility */}
+          {/* The abstract stays in the DOM for crawlers; the toggle only hides it. */}
           <div
             id={`abstract-${paper.id}`}
             className={`mt-3 rounded-md border border-border-primary bg-surface-tertiary px-5 py-4 ${
@@ -162,7 +154,7 @@ export function PaperCard({
               {paper.abstract}
             </p>
           </div>
-          {/* Fallback for non-JS crawlers — always visible without JS */}
+          {/* Without JS the div above stays hidden, so repeat the abstract here. */}
           <noscript>
             <div className="mt-3 rounded-md border border-border-primary bg-surface-tertiary px-5 py-4">
               <p className="text-[14px] leading-[1.8] text-text-tertiary">
@@ -172,11 +164,9 @@ export function PaperCard({
           </noscript>
         </div>
 
-        {/* ── Actions ── */}
         <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
           {hasPdf ? (
             <>
-              {/* Download buttons — one per language file */}
               {fileInfos.filter((f) => f.exists).map((f) => (
                 <a
                   key={f.filename}
@@ -194,7 +184,6 @@ export function PaperCard({
                 </a>
               ))}
 
-              {/* Open in new tab (primary file only) */}
               <a
                 href={`${RESEARCH_PATH}/${paper.filename}`}
                 target="_blank"
@@ -214,7 +203,6 @@ export function PaperCard({
           )}
         </div>
 
-        {/* ── Citation ── */}
         <div className="mt-6 border-t border-border-primary pt-6">
           <p className="mb-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-text-quaternary">
             Cite This Paper

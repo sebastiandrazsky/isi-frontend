@@ -1,14 +1,5 @@
 "use client";
 
-// ============================================================================
-// SupplierBreakdownChart — Horizontal bar visualization of supplier shares
-// ============================================================================
-// Renders a stacked horizontal bar chart showing the top bilateral partners
-// for a given channel or axis. Pure client component.
-//
-// Designed for deterministic rendering — same data, same output.
-// ============================================================================
-
 import { formatPercentage } from "@/lib/presentation";
 
 interface SupplierShare {
@@ -17,13 +8,12 @@ interface SupplierShare {
 }
 
 interface SupplierBreakdownChartProps {
-  /** Ordered list of suppliers with shares (0–1) */
+  /** Shares are fractions between 0 and 1. Sorted here, so input order does not matter. */
   suppliers: SupplierShare[];
   /** Maximum suppliers to display (remainder grouped as "Other") */
   maxDisplay?: number;
-  /** Chart title */
   title?: string;
-  /** Show numeric labels */
+  /** Show the legend rows with each supplier's share */
   showLabels?: boolean;
 }
 
@@ -52,7 +42,6 @@ export function SupplierBreakdownChart({
     );
   }
 
-  // Sort descending and group remainder as "Other"
   const sorted = [...suppliers].sort((a, b) => b.share - a.share);
   const displayed = sorted.slice(0, maxDisplay);
   const otherShare = sorted
@@ -72,7 +61,7 @@ export function SupplierBreakdownChart({
         </h5>
       )}
 
-      {/* Stacked bar */}
+      {/* Widths are relative to the displayed total, so the segments fill the bar. */}
       <div className="mt-2 flex h-6 w-full overflow-hidden rounded-sm bg-progress-track">
         {displayed.map((s, i) => {
           const widthPct = totalShare > 0 ? (s.share / totalShare) * 100 : 0;
@@ -98,7 +87,6 @@ export function SupplierBreakdownChart({
         })}
       </div>
 
-      {/* Legend rows */}
       {showLabels && (
         <div className="mt-3 space-y-1">
           {displayed.map((s, i) => {

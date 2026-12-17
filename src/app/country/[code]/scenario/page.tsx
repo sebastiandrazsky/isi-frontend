@@ -5,8 +5,8 @@ interface PageProps {
 }
 
 /**
- * Legacy route — simulation is now integrated into the country page.
- * Redirect to the country page which includes the Simulation Laboratory tab.
+ * Legacy route. The simulation now lives on the country page, so redirect
+ * to its Simulation Laboratory tab.
  */
 export default async function ScenarioRedirect({ params }: PageProps) {
   const { code } = await params;

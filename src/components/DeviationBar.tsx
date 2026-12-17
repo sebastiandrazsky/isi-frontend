@@ -4,16 +4,15 @@ import { memo } from "react";
 import { formatScore, formatDelta } from "@/lib/presentation";
 
 /**
- * Horizontal deviation bar centered at zero.
- * Visual reference: IMF Article IV consultation charts.
- * Restrained color, clean alignment, monospace numerics.
+ * Horizontal bar for score minus mean, centered at zero.
+ * Styled after IMF Article IV consultation charts.
  */
 
 interface DeviationBarProps {
   label: string;
   score: number | null;
   mean: number | null;
-  /** Maximum absolute deviation for scaling (defaults to 0.3) */
+  /** Deviation at which the bar reaches the edge; larger values are clamped (default 0.3) */
   maxDev?: number;
   href?: string;
 }
@@ -59,9 +58,7 @@ export const DeviationBar = memo(function DeviationBar({
         {label}
       </LabelTag>
       <div className="relative h-5 flex-1 bg-surface-tertiary">
-        {/* Center line (mean) */}
         <div className="absolute left-1/2 top-0 h-full w-px bg-border-secondary" />
-        {/* Deviation bar */}
         <div
           className={`absolute top-0.5 bottom-0.5 ${
             isAbove ? "bg-deviation-positive/40" : "bg-deviation-negative/40"
@@ -91,9 +88,6 @@ export const DeviationBar = memo(function DeviationBar({
 
 DeviationBar.displayName = "DeviationBar";
 
-/**
- * A full deviation bar chart for multiple axes.
- */
 interface DeviationBarChartProps {
   items: {
     label: string;
@@ -111,7 +105,6 @@ export const DeviationBarChart = memo(function DeviationBarChart({
 }: DeviationBarChartProps) {
   return (
     <div>
-      {/* Header — hidden on mobile, visible on md+ */}
       <div className="hidden border-b border-border-primary py-2 text-[10px] font-medium uppercase tracking-[0.12em] text-text-quaternary md:flex md:items-center md:gap-3">
         <span className="w-32 shrink-0">Axis</span>
         <div className="flex flex-1 justify-between px-1">

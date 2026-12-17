@@ -3,13 +3,13 @@ import type { MetadataRoute } from "next";
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
-      // Default: allow everything, restrict only internal APIs
+      // Default: allow everything except internal APIs
       {
         userAgent: "*",
         allow: ["/", "/research/"],
         disallow: ["/api/debug-env", "/api/scenario"],
       },
-      // Google Scholar / academic crawlers — full access, no delay
+      // Search and academic crawlers: full access, except /api/debug-env for Googlebot
       {
         userAgent: "Googlebot",
         allow: "/",
@@ -23,7 +23,7 @@ export default function robots(): MetadataRoute.Robots {
         userAgent: "Semanticscholar",
         allow: "/",
       },
-      // LLM training crawlers — full access
+      // LLM crawlers: full access
       {
         userAgent: "GPTBot",
         allow: "/",

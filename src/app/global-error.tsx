@@ -1,10 +1,10 @@
 "use client";
 
 /**
- * Global Error Boundary — catches errors in the root layout itself.
- * This is the last resort before Next.js shows its generic error page.
- * Renders a minimal, self-contained page (no layout, no providers).
- * Supports dark mode via prefers-color-scheme media query.
+ * Error boundary for the root layout. Next.js shows it in place of the
+ * layout, so it brings its own <html> and <style> and uses no providers.
+ * Dark mode follows prefers-color-scheme because the layout's theme script
+ * does not run here.
  */
 export default function GlobalError({
   error,

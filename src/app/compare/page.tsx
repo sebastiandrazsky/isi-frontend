@@ -26,7 +26,6 @@ import {
 } from "@/lib/comparativeAnalysis";
 import type { ISIComposite, ISICompositeCountry } from "@/lib/types";
 
-// ── Multi-country overlay color palette ─────────────────────────────
 const OVERLAY_COLORS = [
   "var(--color-overlay-b)", // indigo (Country B)
   "var(--color-overlay-c)", // amber  (Country C)
@@ -35,7 +34,7 @@ const OVERLAY_COLORS = [
 
 const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
-// ── Client-side fetch dedup ────────────────────────────────────────
+// Module-level cache: remounts within a minute reuse the last /isi response.
 let _isiCache: { data: ISIComposite; ts: number } | null = null;
 const ISI_CACHE_TTL = 60_000;
 
@@ -50,21 +49,17 @@ async function fetchISIOnce(): Promise<ISIComposite> {
   return d;
 }
 
-// ── Helpers ─────────────────────────────────────────────────────────
-
 function getAxisScore(c: ISICompositeCountry, slug: AxisSlug): number | null {
   const field = AXIS_FIELD_MAP[slug];
   const val = (c as unknown as Record<string, unknown>)[field];
   return typeof val === "number" ? val : null;
 }
 
-/** Divergence heatmap cell intensity (0–1) based on absolute delta */
 function heatIntensity(absDelta: number, maxAbsDelta: number): number {
   if (maxAbsDelta === 0) return 0;
   return Math.min(absDelta / maxAbsDelta, 1);
 }
 
-/** Divergence heatmap cell background style (dark-mode aware) */
 function heatBg(intensity: number): string {
   if (intensity < 0.15) return "bg-surface-tertiary/30";
   if (intensity < 0.35) return "bg-progress-track/50";
@@ -73,16 +68,11 @@ function heatBg(intensity: number): string {
   return "bg-border-secondary/90";
 }
 
-/** Ordinal suffix */
 function ordinal(n: number): string {
   const s = ["th", "st", "nd", "rd"];
   const v = n % 100;
   return n + (s[(v - 20) % 10] || s[v] || s[0]);
 }
-
-// ═════════════════════════════════════════════════════════════════════
-// Page Component
-// ═════════════════════════════════════════════════════════════════════
 
 export default function ComparePage() {
   const searchParams = useSearchParams();
@@ -94,7 +84,7 @@ export default function ComparePage() {
   const [codeC, setCodeC] = useState(() => searchParams.get("c")?.toUpperCase() ?? "");
   const [codeD, setCodeD] = useState(() => searchParams.get("d")?.toUpperCase() ?? "");
 
-  // ── URL sync (lightweight — bypasses Next.js router) ──
+  // history.replaceState keeps URL sync cheap; it skips the Next.js router.
   const urlRafRef = useRef(0);
   useEffect(() => {
     cancelAnimationFrame(urlRafRef.current);
@@ -131,11 +121,9 @@ export default function ComparePage() {
   const countryD = countries.find((c) => c.country === codeD) ?? null;
   const ready = countryA !== null && countryB !== null && codeA !== codeB;
 
-  // All selected codes for duplicate detection
   const selectedCodes = [codeA, codeB, codeC, codeD].filter(Boolean);
   const hasDuplicates = new Set(selectedCodes).size < selectedCodes.length;
 
-  // ── Diagnostic Computation ──────────────────────────────────────
   const diagnostic: StructuralDiagnostic | null = useMemo(() => {
     if (!ready || !countryA || !countryB) return null;
     return computeStructuralDiagnostic(countryA, countryB, countries);
@@ -150,7 +138,7 @@ export default function ComparePage() {
     [countryB, countries],
   );
 
-  // ── Composite rank (1-based, descending) ────────────────────────
+  // Rank 1 is the highest composite.
   const compositeRanks = useMemo(() => {
     const sorted = [...countries]
       .filter((c) => c.isi_composite !== null)
@@ -163,7 +151,6 @@ export default function ComparePage() {
   const rankA = countryA ? compositeRanks.get(countryA.country) ?? null : null;
   const rankB = countryB ? compositeRanks.get(countryB.country) ?? null : null;
 
-  // ── Radar data ──────────────────────────────────────────────────
   const radarAxesA = useMemo(
     () =>
       countryA
@@ -205,7 +192,6 @@ export default function ComparePage() {
     [countryD],
   );
 
-  // ── Multi-country radar overlays ──────────────────────────────
   const radarOverlays = useMemo(() => {
     const overlays: { axes: typeof radarAxesB; label: string; color: string }[] = [];
     if (countryB && radarAxesB.length > 0) {
@@ -220,13 +206,11 @@ export default function ComparePage() {
     return overlays;
   }, [countryB, countryC, countryD, radarAxesB, radarAxesC, radarAxesD]);
 
-  // ── Heatmap max delta ───────────────────────────────────────────
   const maxAbsDelta = useMemo(() => {
     if (!diagnostic) return 0;
     return Math.max(...diagnostic.axes.map((a) => a.absDelta), 0.0001);
   }, [diagnostic]);
 
-  // ── Export ──────────────────────────────────────────────────────
   const handleExportJSON = useCallback(() => {
     if (!countryA || !countryB || !diagnostic) return;
     const snapshot = buildExportSnapshot(
@@ -311,7 +295,6 @@ export default function ComparePage() {
     toast("CSV export complete");
   }, [countryA, countryB, diagnostic, compositePercentileA, compositePercentileB, toast]);
 
-  // ── Error / Loading ─────────────────────────────────────────────
   if (error) {
     return (
       <div className="min-h-screen bg-background">
@@ -343,14 +326,9 @@ export default function ComparePage() {
     );
   }
 
-  // ═════════════════════════════════════════════════════════════════
-  // RENDER
-  // ═════════════════════════════════════════════════════════════════
-
   return (
     <div className="min-h-screen bg-background">
         <main className="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-16">
-        {/* ── Header ───────────────────────────────────────── */}
         <section className="pt-10">
           <Breadcrumbs items={[{ label: "Comparative Analysis" }]} />
           <h1 className="mt-2 font-serif text-[28px] font-bold leading-[1.15] tracking-tight text-text-primary sm:text-[40px]">
@@ -363,7 +341,6 @@ export default function ComparePage() {
           </p>
         </section>
 
-        {/* ── Country Selectors ─────────────────────────────── */}
         <section className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {([
             { id: "a", label: "Country A", value: codeA, setter: setCodeA, color: "var(--color-accent)" },
@@ -399,7 +376,6 @@ export default function ComparePage() {
           </p>
         )}
 
-        {/* ── Empty State ──────────────────────────────────── */}
         {!ready && codeA === "" && codeB === "" && (
           <section className="mt-12 mb-16 rounded-md border border-border-primary bg-surface-tertiary p-10 text-center">
             <p className="text-[14px] text-text-tertiary">
@@ -408,22 +384,14 @@ export default function ComparePage() {
           </section>
         )}
 
-        {/* ═══════════════════════════════════════════════════ */}
-        {/* DIAGNOSTIC OUTPUT                                    */}
-        {/* ═══════════════════════════════════════════════════ */}
         {ready && countryA && countryB && diagnostic && (
           <>
-            {/* ──────────────────────────────────────────────── */}
-            {/* SECTION 1: Executive Structural Snapshot          */}
-            {/* ──────────────────────────────────────────────── */}
             <section className="mt-12">
               <h2 className="text-[10px] font-medium uppercase tracking-[0.14em] text-text-quaternary">
                 Executive Structural Snapshot
               </h2>
 
-              {/* Top-level KPI row */}
               <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
-                {/* Structural Distance */}
                 <div className="rounded border border-border-primary bg-surface-tertiary px-4 py-3">
                   <p className="text-[10px] font-medium uppercase tracking-[0.12em] text-text-quaternary">
                     Structural Distance
@@ -436,7 +404,6 @@ export default function ComparePage() {
                   </p>
                 </div>
 
-                {/* Relationship Type */}
                 <div className="rounded border border-border-primary bg-surface-tertiary px-4 py-3">
                   <p className="text-[10px] font-medium uppercase tracking-[0.12em] text-text-quaternary">
                     Relationship Type
@@ -453,7 +420,6 @@ export default function ComparePage() {
                   </p>
                 </div>
 
-                {/* Dominant Divergence */}
                 <div className="rounded border border-border-primary bg-surface-tertiary px-4 py-3">
                   <p className="text-[10px] font-medium uppercase tracking-[0.12em] text-text-quaternary">
                     Dominant Divergence Axis
@@ -468,7 +434,6 @@ export default function ComparePage() {
                   </p>
                 </div>
 
-                {/* Divergence Pattern */}
                 <div className="rounded border border-border-primary bg-surface-tertiary px-4 py-3">
                   <p className="text-[10px] font-medium uppercase tracking-[0.12em] text-text-quaternary">
                     Divergence Pattern
@@ -486,9 +451,7 @@ export default function ComparePage() {
                 </div>
               </div>
 
-              {/* Bilateral composite row */}
               <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                {/* Country A */}
                 <div className="rounded border border-border-primary px-4 py-3">
                   <div className="flex items-baseline justify-between gap-2">
                     <div>
@@ -516,7 +479,6 @@ export default function ComparePage() {
                   </div>
                 </div>
 
-                {/* Country B */}
                 <div className="rounded border border-border-primary px-4 py-3">
                   <div className="flex items-baseline justify-between gap-2">
                     <div>
@@ -545,7 +507,6 @@ export default function ComparePage() {
                 </div>
               </div>
 
-              {/* Institutional insight */}
               <div className="mt-4 rounded border border-border-primary bg-surface-tertiary px-4 py-3">
                 <p className="text-[12px] leading-relaxed text-text-secondary">
                   {countryA.country_name} and {countryB.country_name} exhibit{" "}
@@ -564,9 +525,6 @@ export default function ComparePage() {
               </div>
             </section>
 
-            {/* ──────────────────────────────────────────────── */}
-            {/* SECTION 2: Contribution Structure                 */}
-            {/* ──────────────────────────────────────────────── */}
             <section className="mt-12 content-auto">
               <h2 className="text-[10px] font-medium uppercase tracking-[0.14em] text-text-quaternary">
                 Axis Contribution Structure
@@ -594,7 +552,6 @@ export default function ComparePage() {
                           </span>
                         </div>
                       </div>
-                      {/* Dual bar */}
                       <div className="mt-1.5 flex gap-1">
                         <div className="flex h-2 flex-1 overflow-hidden rounded bg-progress-track">
                           <div
@@ -625,9 +582,6 @@ export default function ComparePage() {
               </div>
             </section>
 
-            {/* ──────────────────────────────────────────────── */}
-            {/* SECTION 3: EU Positional Context                  */}
-            {/* ──────────────────────────────────────────────── */}
             <section className="mt-12 content-auto">
               <h2 className="text-[10px] font-medium uppercase tracking-[0.14em] text-text-quaternary">
                 Cohort Positional Context
@@ -674,7 +628,6 @@ export default function ComparePage() {
                         </tr>
                       );
                     })}
-                    {/* Composite row */}
                     <tr className="border-t-2 border-accent">
                       <td className="px-3 py-2 font-medium text-text-primary">Composite</td>
                       <td className="px-3 py-2 text-right font-mono font-medium text-text-primary">
@@ -702,16 +655,12 @@ export default function ComparePage() {
               </div>
             </section>
 
-            {/* ──────────────────────────────────────────────── */}
-            {/* SECTION 4: Axis Diagnostic Table + Heatmap        */}
-            {/* ──────────────────────────────────────────────── */}
             <section className="mt-12">
               <h2 className="text-[10px] font-medium uppercase tracking-[0.14em] text-text-quaternary">
                 Axis-Level Diagnostic
               </h2>
 
               <div className="mt-4 overflow-x-auto">
-                {/* ── Mobile card list (< md) ── */}
                 <div className="space-y-2 md:hidden">
                   {diagnostic.axes.map((axis) => {
                     return (
@@ -739,7 +688,6 @@ export default function ComparePage() {
                       </div>
                     );
                   })}
-                  {/* Composite summary card */}
                   <div className="rounded-md border-2 border-accent p-3">
                     <div className="flex items-baseline justify-between gap-2">
                       <span className="font-medium text-[13px] text-text-primary">Composite</span>
@@ -752,7 +700,6 @@ export default function ComparePage() {
                   </div>
                 </div>
 
-                {/* ── Desktop table (≥ md) ── */}
                 <table className="hidden md:table min-w-full text-[13px]">
                   <thead>
                     <tr className="border-b-2 border-accent text-[10px] uppercase tracking-[0.1em] text-text-quaternary">
@@ -785,7 +732,6 @@ export default function ComparePage() {
                           }`}>
                             {axis.delta !== null ? formatDelta(axis.delta) : "—"}
                           </td>
-                          {/* Heat cell */}
                           <td className="px-3 py-2.5 text-center">
                             <span className={`inline-block rounded px-2 py-0.5 font-mono text-[11px] ${heatBg(intensity)} text-text-secondary`}>
                               {axis.absDelta.toFixed(4)}
@@ -805,7 +751,6 @@ export default function ComparePage() {
                         </tr>
                       );
                     })}
-                    {/* Composite summary row */}
                     <tr className="border-t-2 border-accent">
                       <td className="px-3 py-2.5 font-medium text-text-primary">Composite</td>
                       <td className="px-3 py-2.5 text-right font-mono font-semibold text-text-primary">
@@ -847,9 +792,6 @@ export default function ComparePage() {
               </div>
             </section>
 
-            {/* ──────────────────────────────────────────────── */}
-            {/* SECTION 5: Divergence Heatmap                     */}
-            {/* ──────────────────────────────────────────────── */}
             <section className="mt-12">
               <h2 className="text-[10px] font-medium uppercase tracking-[0.14em] text-text-quaternary">
                 Divergence Heatmap
@@ -885,9 +827,6 @@ export default function ComparePage() {
               </div>
             </section>
 
-            {/* ──────────────────────────────────────────────── */}
-            {/* SECTION 6: Radar Overlay                          */}
-            {/* ──────────────────────────────────────────────── */}
             <section className="mt-12 rounded border border-border-primary p-4 sm:p-6">
               <h2 className="text-[10px] font-medium uppercase tracking-[0.14em] text-text-quaternary">
                 Multi-Axis Profile Overlay
@@ -906,9 +845,6 @@ export default function ComparePage() {
               </div>
             </section>
 
-            {/* ──────────────────────────────────────────────── */}
-            {/* SECTION 7: Export + Navigation                    */}
-            {/* ──────────────────────────────────────────────── */}
             <section className="mt-12 mb-16">
               <h2 className="text-[10px] font-medium uppercase tracking-[0.14em] text-text-quaternary">
                 Export & Navigation

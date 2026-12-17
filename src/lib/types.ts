@@ -1,12 +1,7 @@
-// ============================================================================
-// ISI Backend — TypeScript Data Contract
-// ============================================================================
-// These types mirror the JSON artifacts produced by export_isi_backend_v01.py
-// and served by isi_api_v01.py. ZERO interpretation. ZERO invention.
-// Every field here corresponds to a real backend field.
-// ============================================================================
+// Types for the backend API (isi_api_v01.py). Every field mirrors a field in
+// the backend JSON; nothing here is derived or added on the frontend.
 
-// --- GET / ---
+// GET /
 export interface Meta {
   project: string;
   version: string;
@@ -21,7 +16,7 @@ export interface Meta {
   generated_by: string;
 }
 
-// --- GET /health ---
+// GET /health
 export interface Health {
   status: "ok" | "degraded";
   backend_root: string;
@@ -31,8 +26,6 @@ export interface Health {
   country_detail_files: number;
   axis_detail_files: number;
 }
-
-// --- Shared sub-types ---
 
 export interface Warning {
   id: string;
@@ -76,8 +69,7 @@ export type ScoreClassification =
   | "mildly_concentrated"
   | "unconcentrated";
 
-// --- GET /countries ---
-// Array of CountrySummary
+// GET /countries returns CountrySummary[]
 export interface CountrySummary {
   country: string;
   country_name: string;
@@ -90,8 +82,7 @@ export interface CountrySummary {
   isi_composite: number | null;
 }
 
-// --- GET /axes ---
-// Array of AxisRegistryEntry
+// GET /axes returns AxisRegistryEntry[]
 export interface AxisRegistryEntry {
   id: number;
   slug: string;
@@ -105,7 +96,7 @@ export interface AxisRegistryEntry {
   warnings: Warning[];
 }
 
-// --- GET /isi ---
+// GET /isi
 export interface ISICompositeCountry {
   country: string;
   country_name: string;
@@ -135,7 +126,7 @@ export interface ISIComposite {
   countries: ISICompositeCountry[];
 }
 
-// --- GET /country/{code} ---
+// GET /country/{code}
 export interface CountryAxisDetail {
   axis_id: number;
   axis_slug: string;
@@ -161,7 +152,7 @@ export interface CountryDetail {
   axes: CountryAxisDetail[];
 }
 
-// --- GET /country/{code}/axes ---
+// GET /country/{code}/axes
 export interface CountryAxesSummary {
   country: string;
   country_name: string;
@@ -174,14 +165,14 @@ export interface CountryAxesSummary {
   }[];
 }
 
-// --- GET /country/{code}/axis/{axis_id} ---
+// GET /country/{code}/axis/{axis_id}
 export interface CountryAxisResponse {
   country: string;
   country_name: string;
   axis: CountryAxisDetail;
 }
 
-// --- GET /axis/{axis_id} ---
+// GET /axis/{axis_id}
 export interface AxisCountryEntry {
   country: string;
   country_name: string;
@@ -210,52 +201,41 @@ export interface AxisDetail {
   countries: AxisCountryEntry[];
 }
 
-// --- POST /scenario ---
+// POST /scenario
 
 /**
- * Request body for scenario simulation endpoint.
- * Contract: scenario-v2 — { country, adjustments }.
- * country: 2-letter uppercase ISO code.
- * adjustments: long-form backend axis keys → float in [-0.2, 0.2].
- * All 6 axes always present.
+ * Request body, contract scenario-v2.
+ * country: 2-letter uppercase country code.
+ * adjustments: long-form backend axis key to a float in [-0.2, 0.2], with all
+ * six axes always present.
  */
 export interface ScenarioRequest {
   country: string;
   adjustments: Record<string, number>;
 }
 
-/** Baseline or simulated aggregate block */
 export interface ScenarioAggregate {
   composite: number | null;
   rank: number | null;
   classification: string | null;
-  /** Axes as returned by backend: { slug: score, ... } */
+  /** Backend shape: { slug: score } */
   axes: Record<string, number>;
 }
 
-/** Delta block */
 export interface ScenarioDelta {
   composite: number | null;
   rank: number | null;
-  /** Per-axis deltas as returned by backend: { slug: delta, ... } */
+  /** Backend shape: { slug: delta } */
   axes: Record<string, number>;
 }
 
-/** Meta block */
 export interface ScenarioMeta {
   version?: string;
   timestamp?: string;
   bounds?: Record<string, unknown>;
 }
 
-/**
- * Response from scenario simulation endpoint.
- * This is the EXACT shape returned by the backend — no reshaping.
- *
- * {
- *   country, baseline, simulated, delta, meta
- * }
- */
+/** The backend response, used as is with no reshaping. */
 export interface ScenarioResponse {
   country: string;
   baseline: ScenarioAggregate;
@@ -264,7 +244,7 @@ export interface ScenarioResponse {
   meta?: ScenarioMeta;
 }
 
-// --- GET /country/{code}/history ---
+// GET /country/{code}/history
 
 export interface CountryHistoryYear {
   year: number;
@@ -287,7 +267,7 @@ export interface CountryHistory {
   years: CountryHistoryYear[];
 }
 
-// --- GET /methodology/versions ---
+// GET /methodology/versions
 
 export interface MethodologyVersion {
   methodology_version: string;

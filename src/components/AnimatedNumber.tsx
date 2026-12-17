@@ -2,22 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 
-// ═══════════════════════════════════════════════════════════════════════
-// AnimatedNumber — smooth countUp/countDown transitions for KPI values
-// ═══════════════════════════════════════════════════════════════════════
-
 interface AnimatedNumberProps {
-  /** Target numeric value */
   value: number | null;
-  /** Decimal places to display (default: 4) */
   decimals?: number;
-  /** Prefix string (e.g., "+", "−") */
   prefix?: string;
-  /** Suffix string (e.g., "%", "pp") */
   suffix?: string;
   /** Animation duration in ms (default: 400) */
   duration?: number;
-  /** CSS class applied to the <span> */
   className?: string;
   /** Fallback display when value is null */
   fallback?: string;
@@ -36,15 +27,14 @@ export function AnimatedNumber({
   className,
   fallback = "—",
 }: AnimatedNumberProps) {
-  // Compute initial display synchronously (no effect needed)
   const initialDisplay = value !== null ? formatValue(value, prefix, decimals, suffix) : fallback;
   const [display, setDisplay] = useState(initialDisplay);
   const prevRef = useRef<number | null>(value);
   const rafRef = useRef(0);
 
-  // Sync display when value/format changes — use rAF animation, not synchronous setState
+  // setDisplay is only called from rAF callbacks. A synchronous setState in the
+  // effect body causes an extra render and trips react-hooks/set-state-in-effect.
   useEffect(() => {
-    // Handle null → show fallback via rAF to avoid synchronous setState in effect
     if (value === null) {
       cancelAnimationFrame(rafRef.current);
       rafRef.current = requestAnimationFrame(() => {
@@ -57,7 +47,6 @@ export function AnimatedNumber({
     const from = prevRef.current ?? value;
     prevRef.current = value;
 
-    // Skip animation if no change or reduced motion
     if (
       from === value ||
       window.matchMedia("(prefers-reduced-motion: reduce)").matches

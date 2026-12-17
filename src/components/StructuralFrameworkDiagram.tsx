@@ -1,5 +1,4 @@
 export default function StructuralFrameworkDiagram() {
-  // ── Geometry ──────────────────────────────────────────────────────
   const W = 520;
   const H = 520;
   const cx = W / 2;
@@ -25,7 +24,7 @@ export default function StructuralFrameworkDiagram() {
     };
   });
 
-  // ── Line endpoints trimmed to node edges ──────────────────────────
+  // Circle radii. Spokes are trimmed so they stop at the circle edges.
   const centerR = 52;
   const nodeR = 38;
 
@@ -43,7 +42,6 @@ export default function StructuralFrameworkDiagram() {
     };
   }
 
-  // ── Hexagon path connecting outer nodes ───────────────────────────
   const hexPoints = nodes.map((n) => `${n.x},${n.y}`).join(" ");
 
   return (
@@ -54,7 +52,6 @@ export default function StructuralFrameworkDiagram() {
       role="img"
       aria-label="ISI structural framework: Sovereign Exposure at center, connected to six strategic axes — Energy, Finance, Defense, Technology, Critical Inputs, and Logistics"
     >
-      {/* Outer hexagon — faint structural ring */}
       <polygon
         points={hexPoints}
         fill="none"
@@ -63,7 +60,6 @@ export default function StructuralFrameworkDiagram() {
         opacity={0.5}
       />
 
-      {/* Radial lines — center to each node, trimmed to edges */}
       {nodes.map((n) => {
         const l = trimmedLine(n.x, n.y);
         return (
@@ -80,7 +76,6 @@ export default function StructuralFrameworkDiagram() {
         );
       })}
 
-      {/* Center node */}
       <circle
         cx={cx}
         cy={cy}
@@ -117,7 +112,6 @@ export default function StructuralFrameworkDiagram() {
         Exposure
       </text>
 
-      {/* Outer nodes */}
       {nodes.map((n) => {
         const lines = n.label.split(" ");
         const isMulti = lines.length > 1;
@@ -131,7 +125,6 @@ export default function StructuralFrameworkDiagram() {
               stroke="var(--color-chart-coastline)"
               strokeWidth={1}
             />
-            {/* Axis abbreviation — small, above */}
             <text
               x={n.x}
               y={n.y - (isMulti ? 14 : 8)}
@@ -145,7 +138,6 @@ export default function StructuralFrameworkDiagram() {
             >
               {n.short}
             </text>
-            {/* Full label */}
             {isMulti ? (
               <>
                 <text
@@ -197,7 +189,6 @@ export default function StructuralFrameworkDiagram() {
         );
       })}
 
-      {/* Small tick marks at each vertex of the hexagon — subtle detail */}
       {nodes.map((n, i) => {
         const next = nodes[(i + 1) % 6];
         const mx = (n.x + next.x) / 2;

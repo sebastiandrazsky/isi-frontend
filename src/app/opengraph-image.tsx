@@ -57,7 +57,6 @@ export default async function Image() {
           Measuring external supplier concentration — EU-27 founding cohort — HHI framework
         </span>
 
-        {/* Bottom accent line */}
         <div
           style={{
             display: "flex",

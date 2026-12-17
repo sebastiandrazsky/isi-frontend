@@ -1,10 +1,3 @@
-// ============================================================================
-// Structural Outliers Panel — Server Component
-// ============================================================================
-// Surfaces the four most structurally notable countries from the
-// composite dataset. Each card links to the country's detail page.
-// ============================================================================
-
 import Link from "next/link";
 import type { ISICompositeCountry } from "@/lib/types";
 import {
@@ -14,8 +7,6 @@ import {
   deviationFromMean,
 } from "@/lib/format";
 import { formatScore } from "@/lib/presentation";
-
-// Cards use card-lift CSS utility for hover microinteraction
 
 interface OutliersPanelProps {
   countries: ISICompositeCountry[];
@@ -37,7 +28,6 @@ function computeOutliers(
 ): OutlierCard[] {
   const cards: OutlierCard[] = [];
 
-  // 1. Highest logistics concentration
   const withLogistics = countries
     .map((c) => {
       const logisticsAxis = getAxisScores(c).find((a) =>
@@ -60,7 +50,6 @@ function computeOutliers(
     });
   }
 
-  // 2. Most diversified (lowest composite)
   const withComposite = countries
     .filter((c) => c.isi_composite !== null)
     .sort((a, b) => (a.isi_composite as number) - (b.isi_composite as number));
@@ -77,7 +66,6 @@ function computeOutliers(
     });
   }
 
-  // 3. Largest deviation from EU mean
   if (mean !== null) {
     const withDeviation = countries
       .filter((c) => c.isi_composite !== null)
@@ -102,7 +90,6 @@ function computeOutliers(
     }
   }
 
-  // 4. Highest axis variance (most uneven profile)
   const withVariance = countries
     .map((c) => ({ c, variance: computeAxisVariance(c) }))
     .filter((x) => x.variance !== null)

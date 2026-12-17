@@ -21,8 +21,6 @@ import {
 import { formatScore, formatDelta } from "@/lib/presentation";
 import { StatusBadge } from "./StatusBadge";
 
-// ─── Types ──────────────────────────────────────────────────────────
-
 type SortKey =
   | "rank"
   | "country_name"
@@ -38,8 +36,6 @@ interface CountryRankingsTableProps {
   axes: AxisRegistryEntry[];
   mean: number | null;
 }
-
-// ─── Helpers ────────────────────────────────────────────────────────
 
 function getSortValue(
   c: ISICompositeCountry,
@@ -84,8 +80,6 @@ const CLASSIFICATION_OPTIONS: ScoreClassification[] = [
   "mildly_concentrated",
   "unconcentrated",
 ];
-
-// ─── Component ──────────────────────────────────────────────────────
 
 export function CountryRankingsTable({
   countries,
@@ -179,7 +173,6 @@ export function CountryRankingsTable({
 
   return (
     <div>
-      {/* Controls Bar */}
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <input
@@ -213,7 +206,6 @@ export function CountryRankingsTable({
         </p>
       </div>
 
-      {/* Table — desktop only (md+) */}
       <div className="hidden overflow-x-auto md:block">
         <table className="min-w-full">
           <thead>
@@ -316,7 +308,6 @@ export function CountryRankingsTable({
         </table>
       </div>
 
-      {/* Mobile card list — visible below md */}
       <div className="space-y-2 md:hidden">
         {rows.map((c) => {
           const rank = rankMap.get(c.country) ?? null;
@@ -328,7 +319,6 @@ export function CountryRankingsTable({
               key={c.country}
               className="rounded-md border border-border-primary bg-surface-primary"
             >
-              {/* Collapsed row — always visible */}
               <button
                 type="button"
                 onClick={() => setExpandedRow(isExpanded ? null : c.country)}
@@ -336,12 +326,10 @@ export function CountryRankingsTable({
                 aria-expanded={isExpanded}
                 aria-label={`${c.country_name} — ${isExpanded ? "collapse" : "expand"} details`}
               >
-                {/* Rank */}
                 <span className="w-7 shrink-0 text-center font-mono text-[13px] text-text-quaternary">
                   {rank ?? "—"}
                 </span>
 
-                {/* Country + code */}
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[14px] font-medium text-text-primary">
                     {c.country_name}
@@ -351,19 +339,16 @@ export function CountryRankingsTable({
                   </p>
                 </div>
 
-                {/* Composite score */}
                 <span
                   className={`shrink-0 font-mono text-[16px] font-medium tabular-nums ${deviationClass(dev)}`}
                 >
                   {formatScore(c.isi_composite)}
                 </span>
 
-                {/* Classification badge */}
                 <span className="shrink-0">
                   <StatusBadge classification={c.classification} />
                 </span>
 
-                {/* Chevron */}
                 <svg
                   className={`h-4 w-4 shrink-0 text-text-quaternary transition-transform ${isExpanded ? "rotate-90" : ""}`}
                   fill="none"
@@ -375,10 +360,8 @@ export function CountryRankingsTable({
                 </svg>
               </button>
 
-              {/* Expanded detail — axis scores */}
               {isExpanded && (
                 <div className="border-t border-border-subtle px-3 pb-3 pt-2">
-                  {/* Key metrics row */}
                   <div className="mb-2 flex items-center gap-4 text-[12px]">
                     <span className="text-text-quaternary">
                       Rank: <span className="font-mono text-text-tertiary">{rank ?? "—"}/{countries.length}</span>
@@ -390,7 +373,6 @@ export function CountryRankingsTable({
                     )}
                   </div>
 
-                  {/* Axis scores grid */}
                   <div className="grid grid-cols-2 gap-2">
                     {axisColumns.map((col) => {
                       const score = getCountryNumericField(c, col.fieldKey);
@@ -412,7 +394,6 @@ export function CountryRankingsTable({
                     })}
                   </div>
 
-                  {/* Country detail link */}
                   <div className="mt-3">
                     <Link
                       href={countryHref(c.country)}
@@ -433,7 +414,6 @@ export function CountryRankingsTable({
         )}
       </div>
 
-      {/* Interpretation note */}
       <p className="mt-4 text-[12px] leading-relaxed text-text-quaternary">
         Scores are Herfindahl-Hirschman Index (HHI) values on [0, 1]. Higher
         = more concentrated external supplier structure.{" "}
@@ -445,8 +425,6 @@ export function CountryRankingsTable({
     </div>
   );
 }
-
-// ─── Row Sub-Component ──────────────────────────────────────────────
 
 interface TableRowProps {
   country: ISICompositeCountry;
@@ -471,10 +449,8 @@ function TableRow({
   rowIndex,
   onToggle,
 }: TableRowProps) {
-  // Zebra striping — warm tone
   const zebraClass = rowIndex % 2 === 1 ? "bg-surface-tertiary/50" : "";
 
-  // Border-left indicator based on classification
   const borderIndicator = (() => {
     switch (c.classification) {
       case "highly_concentrated":
@@ -493,7 +469,6 @@ function TableRow({
   return (
     <>
       <tr className={`border-b border-border-subtle hover:bg-surface-tertiary transition-colors ${zebraClass} ${borderIndicator}`}>
-        {/* Rank */}
         <td className={`sticky left-0 z-10 whitespace-nowrap px-3 py-2.5 text-center text-[13px] text-text-quaternary ${rowIndex % 2 === 1 ? "bg-surface-tertiary/50" : "bg-surface-primary"}`}>
           <button
             onClick={onToggle}
@@ -517,7 +492,6 @@ function TableRow({
           </button>
         </td>
 
-        {/* Country */}
         <td className={`sticky left-12 z-10 whitespace-nowrap px-3 py-2.5 text-[14px] ${rowIndex % 2 === 1 ? "bg-surface-tertiary/50" : "bg-surface-primary"}`}>
           <Link
             href={countryHref(c.country)}
@@ -530,19 +504,16 @@ function TableRow({
           </span>
         </td>
 
-        {/* ISI Composite */}
         <td
           className={`whitespace-nowrap px-3 py-2.5 text-right font-mono text-[14px] font-medium ${deviationClass(deviation)}`}
         >
           {formatScore(c.isi_composite)}
         </td>
 
-        {/* Rank */}
         <td className="whitespace-nowrap px-3 py-2.5 text-right font-mono text-[13px] text-text-tertiary">
           {rank !== null ? `${rank}/${totalCountries}` : "—"}
         </td>
 
-        {/* Deviation from mean */}
         <td
           className={`whitespace-nowrap px-3 py-2.5 text-right font-mono text-[12px] ${deviationClass(deviation)}`}
         >
@@ -551,7 +522,6 @@ function TableRow({
             : "—"}
         </td>
 
-        {/* Axis scores (dynamic) */}
         {axisColumns.map((col) => {
           const score = getCountryNumericField(c, col.fieldKey);
           const axisDev = deviationFromMean(score, mean);
@@ -566,7 +536,6 @@ function TableRow({
           );
         })}
 
-        {/* Classification */}
         <td className="whitespace-nowrap px-3 py-2.5 text-center">
           <span title={c.classification ? classificationDescription(c.classification) : undefined}>
             <StatusBadge classification={c.classification} />
@@ -574,7 +543,6 @@ function TableRow({
         </td>
       </tr>
 
-      {/* Expanded Row — Quick breakdown */}
       {isExpanded && (
         <tr className="bg-surface-tertiary">
           <td />

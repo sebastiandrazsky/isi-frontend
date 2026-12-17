@@ -7,14 +7,9 @@ const PROJECT_ID = "vhg0bs7xjn";
 let initialized = false;
 
 /**
- * Clarity analytics — non-critical, production-only.
- *
- * Guards:
- *   - Skipped in development / non-production builds.
- *   - Skipped when Do Not Track is active.
- *   - Skipped when offline.
- *   - Dynamic import so the module never loads if guards fail.
- *   - Full try/catch — any failure is silent.
+ * Microsoft Clarity, production builds only. Skipped under Do Not Track or
+ * when offline. The import is dynamic so the script never loads when skipped,
+ * and every failure is ignored because analytics is non-critical.
  */
 function useClarity() {
   useEffect(() => {
@@ -35,11 +30,11 @@ function useClarity() {
             initialized = true;
             Clarity.identify("anonymous", undefined, window.location.pathname);
           } catch {
-            // Beacon blocked, ad-blocker, network — silent.
+            // Blocked by an ad blocker or the network. Ignore.
           }
         })
         .catch(() => {
-          // Module failed to load — silent.
+          // Script failed to load. Ignore.
         });
     };
 

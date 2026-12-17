@@ -1,22 +1,10 @@
-// ============================================================================
-// ISI Structured Data — JSON-LD Generation
-// ============================================================================
-// Centralised structured data generation for the International Sovereignty
-// Institute platform. All four entity types are defined here with @id
-// cross-references to avoid duplication.
-//
-// Entity A: Organization  — International Sovereignty Institute
-// Entity B: Dataset       — International Sovereignty Index (ISI)
-// Entity C: CreativeWorkSeries — ISI Paper Series
-// Entity D: ScholarlyArticle   — Individual papers (generated per-paper)
-// ============================================================================
+// JSON-LD entities and Google Scholar meta tags. Entities point at each other
+// through the stable @id URIs in ID rather than repeating full definitions.
 
 import { PAPERS, RESEARCH_PATH, type PaperMeta } from "./papers";
 
 export const BASE_URL = "https://isi.internationalsovereignty.org";
 export const ORG_URL = "https://internationalsovereignty.org";
-
-// ── Stable @id URIs ──────────────────────────────────────────────────
 
 export const ID = {
   organization: `${BASE_URL}/#organization`,
@@ -24,8 +12,6 @@ export const ID = {
   dataset: `${BASE_URL}/#dataset`,
   paperSeries: `${BASE_URL}/research#paper-series`,
 } as const;
-
-// ── Entity A: Organization ───────────────────────────────────────────
 
 export function organizationJsonLd() {
   return {
@@ -55,8 +41,6 @@ export function organizationJsonLd() {
   };
 }
 
-// ── Entity: WebSite ──────────────────────────────────────────────────
-
 export function websiteJsonLd() {
   return {
     "@context": "https://schema.org",
@@ -78,8 +62,6 @@ export function websiteJsonLd() {
     },
   };
 }
-
-// ── Entity B: Dataset ────────────────────────────────────────────────
 
 export function datasetJsonLd() {
   return {
@@ -140,8 +122,6 @@ export function datasetJsonLd() {
   };
 }
 
-// ── Entity C: CreativeWorkSeries ─────────────────────────────────────
-
 export function paperSeriesJsonLd() {
   return {
     "@context": "https://schema.org",
@@ -170,12 +150,9 @@ export function paperSeriesJsonLd() {
   };
 }
 
-// ── Entity D: ScholarlyArticle (per-paper) ───────────────────────────
-
 export function scholarlyArticleJsonLd(paper: PaperMeta) {
   const year = new Date(paper.publicationDate).getFullYear();
 
-  // Build citation references to other papers in the series
   const citations = PAPERS.filter(
     (p) => p.id !== paper.id && p.seriesNumber < paper.seriesNumber
   ).map((p) => ({
@@ -254,8 +231,6 @@ export function scholarlyArticleJsonLd(paper: PaperMeta) {
   };
 }
 
-// ── FAQPage JSON-LD ──────────────────────────────────────────────────
-
 interface FAQEntry {
   q: string;
   a: string;
@@ -276,13 +251,10 @@ export function faqPageJsonLd(items: FAQEntry[]) {
   };
 }
 
-// ── Highwire Press Meta Tags (Google Scholar) ───────────────────────
-
 /**
- * Generate Highwire Press / Google Scholar citation meta tags for a paper.
- * Returns a flat Record<string, string | string[]> suitable for Next.js
- * Metadata.other. When a key appears multiple times (e.g. citation_author),
- * the value is an array and Next.js emits one <meta> per entry.
+ * Highwire Press citation tags, read by Google Scholar, in the shape Next.js
+ * expects for Metadata.other. An array value makes Next.js emit one <meta>
+ * per entry, which is how repeated keys such as citation_author work.
  */
 export function highwireMetaTags(paper: PaperMeta) {
   const d = new Date(paper.publicationDate);
@@ -291,7 +263,6 @@ export function highwireMetaTags(paper: PaperMeta) {
   const day = String(d.getDate()).padStart(2, "0");
 
   const tags: Record<string, string | string[]> = {
-    // Core citation tags
     citation_title: paper.title,
     citation_author: "Sebastian Drazsky",
     citation_author_institution: "International Sovereignty Institute",
@@ -300,34 +271,29 @@ export function highwireMetaTags(paper: PaperMeta) {
     citation_language: "en",
     citation_publisher: "Zenodo",
 
-    // PDF URL — absolute, direct link
+    // Must be an absolute URL that serves the PDF directly.
     citation_pdf_url: `${BASE_URL}${RESEARCH_PATH}/${paper.filename}`,
 
-    // Abstract
     citation_abstract: paper.abstract,
 
-    // Keywords
     citation_keywords: paper.keywords.join("; "),
 
-    // Series context
     citation_series_title: "ISI Paper Series",
     citation_technical_report_number: String(paper.seriesNumber),
   };
 
-  // DOI
   if (paper.doiVersion) {
     tags.citation_doi = paper.doiVersion;
   }
 
-  // Fulltext HTML URL
   tags.citation_fulltext_html_url = `${BASE_URL}/research#${paper.id}`;
 
   return tags;
 }
 
 /**
- * Merge Highwire Press tags from ALL papers into a single Record.
- * Keys with multiple values become arrays (Next.js emits one <meta> per entry).
+ * Highwire tags for all papers in one Record. A key with several distinct
+ * values becomes an array.
  */
 export function allHighwireMetaTags() {
   const merged: Record<string, string[]> = {};
@@ -342,8 +308,8 @@ export function allHighwireMetaTags() {
       }
     }
   }
-  // Deduplicate values — e.g. citation_author, citation_language, citation_publisher
-  // appear identically for every paper and should not be repeated.
+  // Values such as citation_author and citation_publisher are the same for
+  // every paper, so emit each distinct value once.
   const result: Record<string, string | string[]> = {};
   for (const [key, values] of Object.entries(merged)) {
     const unique = [...new Set(values)];
@@ -351,8 +317,6 @@ export function allHighwireMetaTags() {
   }
   return result;
 }
-
-// ── Sitewide JSON-LD array (injected in layout.tsx) ──────────────────
 
 export function sitewideJsonLd() {
   return [organizationJsonLd(), websiteJsonLd(), datasetJsonLd()];

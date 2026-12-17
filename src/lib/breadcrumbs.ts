@@ -1,7 +1,3 @@
-// ============================================================================
-// BreadcrumbList JSON-LD generator
-// ============================================================================
-
 const BASE_URL = "https://isi.internationalsovereignty.org";
 
 interface BreadcrumbItem {
@@ -10,8 +6,8 @@ interface BreadcrumbItem {
 }
 
 /**
- * Generate a Schema.org BreadcrumbList for structured data.
- * Always starts with the home page as the first item.
+ * Schema.org BreadcrumbList JSON-LD. Home is added as the first item, so
+ * callers pass only the pages below it.
  */
 export function generateBreadcrumbJsonLd(items: BreadcrumbItem[]) {
   return {

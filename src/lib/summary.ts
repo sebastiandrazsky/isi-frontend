@@ -1,10 +1,3 @@
-// ============================================================================
-// ISI Frontend — Structural Summary Generator
-// ============================================================================
-// Produces a single-paragraph narrative describing a country's structural
-// exposure profile. Pure function. No side effects. No state.
-// ============================================================================
-
 import type { CountryDetail } from "./types";
 import {
   formatScore,
@@ -14,13 +7,9 @@ import {
 import { formatAxisFull } from "./presentation";
 
 /**
- * Generate a human-readable structural summary for a country.
- *
- * The paragraph covers:
- * 1. Composite score + classification + percentile rank
- * 2. Top two axes (highest concentration drivers)
- * 3. Lowest-scoring axis (structural strength)
- * 4. Spread between highest and lowest axis
+ * One-paragraph summary of a country's exposure profile: composite score,
+ * classification and rank, the two highest axes, the lowest axis, and the
+ * spread between highest and lowest.
  *
  * Returns an empty string if the country has fewer than 2 scored axes.
  */
@@ -35,7 +24,6 @@ export function generateStructuralSummary(
 
   if (scored.length < 2) return "";
 
-  // Sort descending by score (highest concentration first)
   const sorted = [...scored].sort((a, b) => b.score - a.score);
 
   const top1 = sorted[0];
@@ -43,7 +31,6 @@ export function generateStructuralSummary(
   const lowest = sorted[sorted.length - 1];
   const spread = top1.score - lowest.score;
 
-  // Rank
   const composite = country.isi_composite;
   const classification = classificationLabel(country.isi_classification);
   const rank =
@@ -51,7 +38,6 @@ export function generateStructuralSummary(
       ? computeRank(composite, allScores)
       : null;
 
-  // Opening clause — composite context
   let summary = `${country.country_name} records a composite ISI of ${formatScore(composite)}`;
   summary += `, classified as ${classification}`;
   if (rank !== null) {
@@ -59,22 +45,20 @@ export function generateStructuralSummary(
   }
   summary += ". ";
 
-  // Concentration drivers
   summary += `Structural exposure is led by ${formatAxisFull(top1.name)} (${formatScore(top1.score)})`;
   summary += ` and ${formatAxisFull(top2.name)} (${formatScore(top2.score)})`;
   summary += ", which together represent the primary concentration vectors. ";
 
-  // Structural strength
   summary += `The lowest axis score is ${formatAxisFull(lowest.name)} at ${formatScore(lowest.score)}`;
   summary += `, indicating relative diversification in this domain`;
 
-  // Cohort composite mean comparison (approximation — per-axis means not available here)
+  // Approximation: compares an axis score with the composite mean because
+  // per-axis cohort means are not available here.
   if (euMean !== null && lowest.score < euMean) {
     summary += " and a score below the cohort composite mean";
   }
   summary += ". ";
 
-  // Spread
   if (spread > 0.15) {
     summary += `The ${formatScore(spread)} spread between the highest and lowest axes signals an uneven exposure profile across domains.`;
   } else {

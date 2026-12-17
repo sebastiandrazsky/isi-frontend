@@ -1,10 +1,3 @@
-// ============================================================================
-// ISI Frontend — Formatting & Utility Functions
-// ============================================================================
-// Pure functions. No side effects. No state. No API calls.
-// All display logic centralized here to prevent semantic drift.
-// ============================================================================
-
 import type {
   ScoreClassification,
   ISICompositeCountry,
@@ -13,9 +6,8 @@ import type {
 import { FIELD_TO_SLUG } from "./axisRegistry";
 import { formatAxisFull } from "./presentation";
 
-// ─── Score Formatting ───────────────────────────────────────────────
-// formatScore is defined in presentation.ts (single source of truth).
-// Re-exported here for backwards compatibility.
+// formatScore lives in presentation.ts. Re-exported so existing imports from
+// this module keep working.
 export { formatScore } from "./presentation";
 
 /**
@@ -33,18 +25,15 @@ export function humanizeKey(key: string): string {
     .replace(/\bUsd\b/g, "USD");
 }
 
-/** Format a score as percentage (0–100%), or em-dash for null */
+/** Format a score as a percentage (0-100%), or an em-dash for null. */
 export function formatScorePercent(score: number | null | undefined): string {
   if (score === null || score === undefined) return "—";
   return `${(score * 100).toFixed(1)}%`;
 }
 
-/** Format a large number with locale-aware separators */
 export function formatNumber(n: number): string {
   return n.toLocaleString("en-US");
 }
-
-// ─── Classification ─────────────────────────────────────────────────
 
 const CLASSIFICATION_LABELS: Record<ScoreClassification, string> = {
   highly_concentrated: "Highly Concentrated",
@@ -77,7 +66,6 @@ export function classificationDescription(
   return CLASSIFICATION_DESCRIPTIONS[c];
 }
 
-/** Return the HHI classification for a given score */
 export function classifyScore(score: number): ScoreClassification {
   if (score >= 0.5) return "highly_concentrated";
   if (score >= 0.25) return "moderately_concentrated";
@@ -85,9 +73,7 @@ export function classifyScore(score: number): ScoreClassification {
   return "unconcentrated";
 }
 
-// ─── Statistics ─────────────────────────────────────────────────────
-
-/** Compute percentile rank (0–100) of a score within a set of scores */
+/** Percentile rank (0-100): the share of scores strictly below this one. */
 export function computePercentile(
   score: number,
   allScores: number[]
@@ -97,7 +83,7 @@ export function computePercentile(
   return Math.round((below / allScores.length) * 100);
 }
 
-/** Compute deviation from mean. Positive = above mean = more concentrated. */
+/** Positive means above the mean, i.e. more concentrated. */
 export function deviationFromMean(
   score: number | null,
   mean: number | null
@@ -106,7 +92,6 @@ export function deviationFromMean(
   return score - mean;
 }
 
-/** Extract all non-null composite scores from ISI country list */
 export function extractCompositeScores(
   countries: ISICompositeCountry[]
 ): number[] {
@@ -115,7 +100,7 @@ export function extractCompositeScores(
     .filter((s): s is number => s !== null);
 }
 
-/** Compute standard deviation from a set of scores */
+/** Population standard deviation (divides by n, not n - 1). */
 export function computeStdDev(scores: number[]): number {
   if (scores.length === 0) return 0;
   const mean = scores.reduce((a, b) => a + b, 0) / scores.length;
@@ -124,7 +109,6 @@ export function computeStdDev(scores: number[]): number {
   return Math.sqrt(variance);
 }
 
-/** Compute median from a set of scores */
 export function computeMedian(scores: number[]): number {
   if (scores.length === 0) return 0;
   const sorted = [...scores].sort((a, b) => a - b);
@@ -134,15 +118,10 @@ export function computeMedian(scores: number[]): number {
     : (sorted[mid - 1] + sorted[mid]) / 2;
 }
 
-// ─── Dynamic Axis Extraction (SEMANTIC SAFEGUARD) ───────────────────
-// NEVER hardcode axis count, names, or field keys.
-// Axis fields are discovered dynamically from the registry + data shape.
+// Axis count, names and field keys come from the data and the registry.
+// Do not hardcode them.
 
-/**
- * Discover axis field keys dynamically from an ISICompositeCountry object.
- * Matches keys like "axis_N_*" where the value is number | null.
- * Returns keys sorted by axis number.
- */
+/** Returns the axis_N_* keys sorted numerically by N, so axis_10 follows axis_9. */
 export function discoverAxisFieldKeys(
   sample: ISICompositeCountry
 ): string[] {
@@ -156,8 +135,8 @@ export function discoverAxisFieldKeys(
 }
 
 /**
- * Derive axis column metadata by matching discovered field keys to
- * the axis registry. This is the ONLY way to build axis columns.
+ * Matches discovered axis keys to registry entries. Build axis columns with
+ * this rather than by hand.
  */
 export function deriveAxisColumns(
   sample: ISICompositeCountry,
@@ -183,10 +162,6 @@ export function deriveAxisColumns(
   });
 }
 
-/**
- * Get axis scores dynamically from a composite country entry.
- * Uses field key discovery — never a hardcoded list.
- */
 export function getAxisScores(
   c: ISICompositeCountry
 ): { key: string; label: string; value: number | null }[] {
@@ -202,9 +177,8 @@ export function getAxisScores(
 }
 
 /**
- * Type-safe dynamic field accessor for ISICompositeCountry.
- * Axis fields (axis_N_*) are dynamically keyed and not in the static type.
- * This accessor avoids `as unknown as Record` scattered through components.
+ * Axis fields (axis_N_*) are keyed dynamically and missing from the static
+ * type, so the cast lives here instead of in every component.
  */
 export function getCountryField(
   c: ISICompositeCountry,
@@ -213,7 +187,7 @@ export function getCountryField(
   return (c as unknown as Record<string, number | string | boolean | null>)[field] ?? null;
 }
 
-/** Numeric variant — returns number | null only */
+/** Like getCountryField, but returns null for any non-number value. */
 export function getCountryNumericField(
   c: ISICompositeCountry,
   field: string,
@@ -222,14 +196,11 @@ export function getCountryNumericField(
   return typeof val === "number" ? val : null;
 }
 
-// ─── Slug / Routing ─────────────────────────────────────────────────
-
-/** Country code to lowercase for URL slug (DE → de) */
 export function countrySlug(code: string): string {
   return code.toLowerCase();
 }
 
-/** Axis slug is already lowercase from backend (e.g. "financial", "energy") */
+/** Backend axis slugs are already lowercase, so they are used as-is. */
 export function axisHref(slug: string): string {
   return `/axis/${slug}`;
 }
@@ -237,13 +208,6 @@ export function axisHref(slug: string): string {
 export function countryHref(code: string): string {
   return `/country/${countrySlug(code)}`;
 }
-
-// ─── Axis Name Standardization ──────────────────────────────────────
-// DEPRECATED: normalizeAxisName has been removed.
-// All axis name resolution MUST go through getCanonicalAxisName() in @/lib/axisRegistry.ts.
-// See axisRegistry.ts for the single source of truth.
-
-// ─── Partner Filtering ──────────────────────────────────────────────
 
 const AGGREGATE_LABELS = new Set([
   "TOTAL",
@@ -263,8 +227,6 @@ export function isAggregatePartner(partner: string): boolean {
   return AGGREGATE_LABELS.has(trimmed) || /^total$/i.test(trimmed);
 }
 
-// ─── Compact Volume Formatting ──────────────────────────────────────
-
 /** Format a large volume number in compact notation (e.g. 15.41B, 2.31M). Trailing zeros stripped. */
 export function formatCompactVolume(value: number): string {
   const abs = Math.abs(value);
@@ -278,12 +240,9 @@ export function formatCompactVolume(value: number): string {
   return raw.replace(/\.?0+$/, "") + suffix;
 }
 
-// ─── Rank Computation ───────────────────────────────────────────────
-
 /**
- * Compute 1-based rank of a score within a set of scores.
- * Rank 1 = highest concentration (most concentrated).
- * Returns null if score not in set.
+ * 1-based rank, where 1 is the highest score (most concentrated).
+ * Returns null if the score is not in the set.
  */
 export function computeRank(
   score: number,
@@ -295,11 +254,9 @@ export function computeRank(
   return idx >= 0 ? idx + 1 : null;
 }
 
-// ─── Axis Variance ──────────────────────────────────────────────────
-
 /**
- * Compute variance of a country's axis scores.
- * Returns null if fewer than minAxes non-null scores.
+ * Population variance of a country's axis scores. Returns null if fewer than
+ * minAxes scores are non-null.
  */
 export function computeAxisVariance(
   c: ISICompositeCountry,

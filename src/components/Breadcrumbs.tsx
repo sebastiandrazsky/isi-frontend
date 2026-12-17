@@ -1,9 +1,5 @@
 import Link from "next/link";
 
-// ═══════════════════════════════════════════════════════════════════════
-// Breadcrumbs — visible navigation breadcrumb trail
-// ═══════════════════════════════════════════════════════════════════════
-
 export interface BreadcrumbItem {
   label: string;
   href?: string;
@@ -16,7 +12,6 @@ interface BreadcrumbsProps {
 export function Breadcrumbs({ items }: BreadcrumbsProps) {
   if (items.length === 0) return null;
 
-  // Always prepend "Home"
   const crumbs: BreadcrumbItem[] = [{ label: "Home", href: "/" }, ...items];
 
   return (

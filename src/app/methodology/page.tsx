@@ -28,10 +28,6 @@ export const metadata: Metadata = {
   },
 };
 
-/* ════════════════════════════════════════════════════════════════════
-   Reusable prose components — keep the page body clean
-   ════════════════════════════════════════════════════════════════════ */
-
 function SectionHeading({ n, children }: { n: string; children: React.ReactNode }) {
   return (
     <h2 className="font-serif text-[20px] font-semibold text-text-secondary">
@@ -72,10 +68,6 @@ function Note({ children }: { children: React.ReactNode }) {
   );
 }
 
-/* ════════════════════════════════════════════════════════════════════
-   PAGE
-   ════════════════════════════════════════════════════════════════════ */
-
 export const revalidate = 300;
 
 export default async function MethodologyPage() {
@@ -93,7 +85,6 @@ export default async function MethodologyPage() {
         }}
       />
       <main className="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-16">
-        {/* ── Header ──────────────────────────────────────────── */}
         <div className="max-w-3xl pt-10">
           <Link
             href="/"
@@ -109,12 +100,8 @@ export default async function MethodologyPage() {
           </p>
         </div>
 
-        {/* ── Body ────────────────────────────────────────────── */}
         <div className="mt-12 max-w-3xl space-y-12 pb-20">
 
-          {/* ══════════════════════════════════════════════════════
-              1. INSTITUTIONAL PURPOSE
-              ══════════════════════════════════════════════════════ */}
           <section className="space-y-4">
             <SectionHeading n="1">Institutional Purpose</SectionHeading>
             <P>
@@ -137,9 +124,6 @@ export default async function MethodologyPage() {
             </P>
           </section>
 
-          {/* ══════════════════════════════════════════════════════
-              2. OPERATIONAL DEFINITION OF SOVEREIGNTY
-              ══════════════════════════════════════════════════════ */}
           <section className="space-y-4">
             <SectionHeading n="2">Operational Definition</SectionHeading>
             <P>
@@ -162,9 +146,6 @@ export default async function MethodologyPage() {
             </Note>
           </section>
 
-          {/* ══════════════════════════════════════════════════════
-              3. SCOPE OF MEASUREMENT
-              ══════════════════════════════════════════════════════ */}
           <section className="space-y-4">
             <SectionHeading n="3">Scope of Measurement</SectionHeading>
 
@@ -215,9 +196,6 @@ export default async function MethodologyPage() {
             </div>
           </section>
 
-          {/* ══════════════════════════════════════════════════════
-              4. CONCENTRATION DOCTRINE
-              ══════════════════════════════════════════════════════ */}
           <section className="space-y-4">
             <SectionHeading n="4">Concentration Doctrine</SectionHeading>
             <P>
@@ -319,9 +297,6 @@ export default async function MethodologyPage() {
             </P>
           </section>
 
-          {/* ══════════════════════════════════════════════════════
-              5. LAYERED COMPUTATIONAL ARCHITECTURE
-              ══════════════════════════════════════════════════════ */}
           <section className="space-y-5">
             <SectionHeading n="5">Layered Computational Architecture</SectionHeading>
             <P>
@@ -330,7 +305,6 @@ export default async function MethodologyPage() {
               component.
             </P>
 
-            {/* Layer 1 */}
             <div className="rounded-md border border-border-primary bg-surface-tertiary p-5 space-y-3">
               <SubHeading n="5.1">Layer 1 — Supplier Share Computation</SubHeading>
               <P>
@@ -349,7 +323,6 @@ export default async function MethodologyPage() {
               </P>
             </div>
 
-            {/* Layer 2 */}
             <div className="rounded-md border border-border-primary bg-surface-tertiary p-5 space-y-3">
               <SubHeading n="5.2">Layer 2 — Channel-Level Concentration</SubHeading>
               <P>
@@ -366,7 +339,6 @@ export default async function MethodologyPage() {
               </P>
             </div>
 
-            {/* Layer 3 */}
             <div className="rounded-md border border-border-primary bg-surface-tertiary p-5 space-y-3">
               <SubHeading n="5.3">Layer 3 — Axis-Level Aggregation</SubHeading>
               <P>
@@ -385,7 +357,6 @@ export default async function MethodologyPage() {
               </P>
             </div>
 
-            {/* Layer 4 */}
             <div className="rounded-md border border-border-primary bg-surface-tertiary p-5 space-y-3">
               <SubHeading n="5.4">Layer 4 — Composite Score</SubHeading>
               <P>
@@ -404,9 +375,6 @@ export default async function MethodologyPage() {
             </div>
           </section>
 
-          {/* ══════════════════════════════════════════════════════
-              6. AXIS COVERAGE
-              ══════════════════════════════════════════════════════ */}
           <section className="space-y-4">
             <SectionHeading n="6">Axis Coverage</SectionHeading>
             <P>
@@ -471,9 +439,6 @@ export default async function MethodologyPage() {
             </P>
           </section>
 
-          {/* ══════════════════════════════════════════════════════
-              7. NO NORMALISATION PRINCIPLE
-              ══════════════════════════════════════════════════════ */}
           <section className="space-y-4">
             <SectionHeading n="7">No Normalisation Principle</SectionHeading>
             <P>
@@ -506,9 +471,6 @@ export default async function MethodologyPage() {
             </ul>
           </section>
 
-          {/* ══════════════════════════════════════════════════════
-              8. REPRODUCIBILITY & AUDIT STANDARDS
-              ══════════════════════════════════════════════════════ */}
           <section className="space-y-4">
             <SectionHeading n="8">Reproducibility &amp; Audit Standards</SectionHeading>
             <P>
@@ -554,9 +516,6 @@ export default async function MethodologyPage() {
             </P>
           </section>
 
-          {/* ══════════════════════════════════════════════════════
-              9. STRUCTURAL LIMITATIONS
-              ══════════════════════════════════════════════════════ */}
           <section className="space-y-4">
             <SectionHeading n="9">Structural Limitations</SectionHeading>
             <P>
@@ -619,9 +578,6 @@ export default async function MethodologyPage() {
             </div>
           </section>
 
-          {/* ══════════════════════════════════════════════════════
-              10. VERSIONING & FORWARD COMPATIBILITY
-              ══════════════════════════════════════════════════════ */}
           <section className="space-y-4">
             <SectionHeading n="10">Versioning &amp; Forward Compatibility</SectionHeading>
             <P>
@@ -654,9 +610,6 @@ export default async function MethodologyPage() {
             </ul>
           </section>
 
-          {/* ══════════════════════════════════════════════════════
-              VERSION DECLARATION
-              ══════════════════════════════════════════════════════ */}
           <section className="mt-16 border-t-2 border-accent pt-6">
             <div className="space-y-2">
               <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-text-quaternary">

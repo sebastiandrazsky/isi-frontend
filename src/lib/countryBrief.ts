@@ -1,24 +1,15 @@
-// ============================================================================
-// ISI Frontend — Country Brief Generator
-// ============================================================================
-// Produces a structured analytical brief for each country. Deterministic
-// output — same input always produces same text. Pure function.
-//
-// This extends the existing summary.ts with a richer, multi-paragraph
-// brief suitable for the country profile page and press materials.
-// ============================================================================
+// Multi-paragraph country brief, a longer form of the summary.ts paragraph,
+// plus the per-axis variance breakdown used on the EU analysis page. The same
+// input always produces the same output.
 
 import type { CountryDetail, ISICompositeCountry } from "./types";
 import { formatScore, classificationLabel, computeRank } from "./format";
 import { formatAxisShort } from "./presentation";
 import { AXIS_FIELD_MAP } from "./axisRegistry";
 
-// ─── Types ──────────────────────────────────────────────────────────
-
 export interface CountryBrief {
   /** One-sentence headline finding */
   headline: string;
-  /** Multi-paragraph analytical text */
   paragraphs: string[];
   /** Top 2 vulnerability axes (highest scores) */
   topVulnerabilities: { axis: string; score: number }[];
@@ -27,8 +18,6 @@ export interface CountryBrief {
   /** Whether the country is above or below cohort mean */
   positionVsMean: "above" | "below" | "equal" | null;
 }
-
-// ─── Helpers ────────────────────────────────────────────────────────
 
 function classifyPosition(
   composite: number | null,
@@ -47,17 +36,11 @@ function describeConcentration(score: number): string {
   return "low";
 }
 
-// ─── Main Generator ─────────────────────────────────────────────────
-
 /**
- * Generate a deterministic analytical brief for a country.
- *
- * Requires:
- * - CountryDetail from /country/{code}
- * - EU cohort mean (from ISI statistics)
- * - All composite scores (for rank computation)
- *
- * Returns null if fewer than 3 axes have scores.
+ * @param country detail from /country/{code}
+ * @param euMean cohort mean from the ISI statistics
+ * @param allScores every composite score in the cohort, used for the rank
+ * @returns null when fewer than 3 axes have scores
  */
 export function generateCountryBrief(
   country: CountryDetail,
@@ -92,7 +75,6 @@ export function generateCountryBrief(
     .reverse()
     .map((a) => ({ axis: a.name, score: a.score }));
 
-  // ── Headline ──
   const positionWord =
     position === "above"
       ? "above-average"
@@ -104,10 +86,8 @@ export function generateCountryBrief(
       ? `${country.country_name} shows ${positionWord} structural concentration (${formatScore(composite)}), classified as ${classification}.`
       : `${country.country_name} has insufficient axis coverage for a complete assessment.`;
 
-  // ── Paragraphs ──
   const paragraphs: string[] = [];
 
-  // P1: Composite overview
   if (composite !== null) {
     let p1 = `${country.country_name} records a composite ISI score of ${formatScore(composite)}`;
     if (rank !== null) {
@@ -121,13 +101,11 @@ export function generateCountryBrief(
     paragraphs.push(p1);
   }
 
-  // P2: Vulnerability analysis
   const top1 = sorted[0];
   const top2 = sorted[1];
   let p2 = `The largest structural vulnerability is ${top1.name} (${formatScore(top1.score)}), indicating ${describeConcentration(top1.score)} supplier concentration in this domain.`;
   p2 += ` ${top2.name} follows at ${formatScore(top2.score)}, with ${describeConcentration(top2.score)} concentration.`;
 
-  // Check if top two axes account for majority of exposure
   const topTwoSum = top1.score + top2.score;
   const totalSum = scored.reduce((s, a) => s + a.score, 0);
   if (totalSum > 0) {
@@ -138,7 +116,6 @@ export function generateCountryBrief(
   }
   paragraphs.push(p2);
 
-  // P3: Structural strength
   const lowest = sorted[sorted.length - 1];
   const secondLowest = sorted[sorted.length - 2];
   let p3 = `${lowest.name} shows the most diversified supplier base at ${formatScore(lowest.score)}, indicating ${describeConcentration(lowest.score)} external concentration.`;
@@ -147,7 +124,6 @@ export function generateCountryBrief(
   }
   paragraphs.push(p3);
 
-  // P4: Structural profile characterization
   const spread = top1.score - lowest.score;
   if (spread > 0.20) {
     paragraphs.push(
@@ -168,8 +144,6 @@ export function generateCountryBrief(
   };
 }
 
-// ─── EU-27 Variance Analysis Utilities ──────────────────────────────
-
 export interface VarianceDecomposition {
   axis: string;
   slug: string;
@@ -179,9 +153,8 @@ export interface VarianceDecomposition {
 }
 
 /**
- * Decompose cross-country variance by axis.
- * Returns each axis's contribution to total inter-country dispersion.
- * Used on the EU analysis page to highlight dominant variance drivers.
+ * Population variance of each axis across countries with a composite score,
+ * and its share of the summed variance. Sorted largest first.
  */
 export function decomposeVarianceByAxis(
   countries: ISICompositeCountry[],

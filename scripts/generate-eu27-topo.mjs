@@ -1,18 +1,9 @@
 /**
- * Generate high-accuracy EU-27 TopoJSON from Natural Earth 10m data.
+ * Build public/eu27.topo.json from Natural Earth 10m country boundaries.
  *
  * Usage: node scripts/generate-eu27-topo.mjs
  *
  * Prerequisites: npm install topojson-server topojson-simplify topojson-client
- *
- * This script:
- * 1. Downloads Natural Earth 10m countries GeoJSON (highest resolution)
- * 2. Filters to EU-27 members
- * 3. Clips to European extent (removes overseas territories via polygon centroid)
- * 4. Merges duplicate ISO codes (e.g. France metropolitan + Corsica)
- * 5. Converts to TopoJSON with shared arcs
- * 6. Applies light simplification (visually lossless at web zoom)
- * 7. Writes public/eu27.topo.json
  */
 
 import { writeFileSync } from "fs";
@@ -25,7 +16,7 @@ const EU27_ISO_A2 = new Set([
   "PL", "PT", "RO", "SK", "SI", "ES", "SE",
 ]);
 
-// Natural Earth 10m — highest resolution available (public domain)
+// Natural Earth 10m: highest resolution available, public domain.
 const NE_URL =
   "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_admin_0_countries.geojson";
 
@@ -35,10 +26,8 @@ const NAME_TO_ISO = {
   Norway: "NO",
 };
 
-// European extent — generous enough for Canary Islands, Cyprus, Nordic
+// Wide enough for Cyprus and the Nordics. The Canary Islands fall outside it.
 const EUROPE = { minLon: -26, maxLon: 45, minLat: 34, maxLat: 72 };
-
-// ── Helpers ──────────────────────────────────────────────────────────
 
 function resolveISO(f) {
   if (f.properties.ISO_A2 && f.properties.ISO_A2 !== "-99") return f.properties.ISO_A2;
@@ -47,23 +36,23 @@ function resolveISO(f) {
   return NAME_TO_ISO[name] ?? null;
 }
 
-/** Compute arithmetic centroid of a ring [[lon,lat], …] */
+/** Vertex mean of a [lon, lat] ring, not an area-weighted centroid. */
 function ringCentroid(ring) {
   let sLon = 0, sLat = 0;
   for (const [lon, lat] of ring) { sLon += lon; sLat += lat; }
   return [sLon / ring.length, sLat / ring.length];
 }
 
-/** Check if a point [lon,lat] is inside the European bbox */
 function inEurope([lon, lat]) {
   return lon >= EUROPE.minLon && lon <= EUROPE.maxLon &&
          lat >= EUROPE.minLat && lat <= EUROPE.maxLat;
 }
 
 /**
- * Keep only polygon rings (outer + holes) whose outer ring centroid
- * falls within the European bounding box. This removes French Guiana,
- * Réunion, Guadeloupe, etc. while keeping Corsica, Sardinia, Crete, etc.
+ * Keep only the polygons (with their holes) whose outer ring centroid falls
+ * inside the European bounding box. This drops overseas regions such as
+ * French Guiana, Réunion and Guadeloupe but keeps islands like Corsica,
+ * Sardinia and Crete.
  */
 function clipToEurope(geom) {
   if (geom.type === "Polygon") {
@@ -82,7 +71,6 @@ function clipToEurope(geom) {
   return geom;
 }
 
-/** Merge geometries sharing the same ISO code into a single MultiPolygon */
 function mergeByISO(features) {
   const byISO = new Map();
   for (const f of features) {
@@ -90,7 +78,6 @@ function mergeByISO(features) {
     if (!byISO.has(iso)) {
       byISO.set(iso, { ...f });
     } else {
-      // Merge polygons into the existing feature
       const existing = byISO.get(iso);
       const a = existing.geometry;
       const b = f.geometry;
@@ -105,8 +92,6 @@ function mergeByISO(features) {
   return [...byISO.values()];
 }
 
-// ── Main ─────────────────────────────────────────────────────────────
-
 async function main() {
   console.log("⬇  Downloading Natural Earth 10m countries…");
   const res = await fetch(NE_URL);
@@ -114,7 +99,6 @@ async function main() {
   const world = await res.json();
   console.log(`   ${world.features.length} total features`);
 
-  // Step 1: Filter to EU-27 + clip to Europe + strip properties
   const rawEU = [];
   for (const f of world.features) {
     const iso = resolveISO(f);
@@ -129,11 +113,10 @@ async function main() {
   }
   console.log(`   ${rawEU.length} raw EU-27 features after clip`);
 
-  // Step 2: Merge duplicates (e.g. France appearing multiple times in 10m)
+  // Natural Earth 10m can list the same country more than once (e.g. France).
   const merged = mergeByISO(rawEU);
   console.log(`   ${merged.length} merged EU-27 features`);
 
-  // Point count before topology
   let rawPts = 0;
   for (const f of merged) {
     const polys = f.geometry.type === "MultiPolygon"
@@ -143,13 +126,12 @@ async function main() {
   }
   console.log(`   ${rawPts.toLocaleString()} coordinate points (pre-topology)`);
 
-  // Check completeness
   const found = new Set(merged.map((f) => f.properties.ISO_A2));
   for (const code of EU27_ISO_A2) {
     if (!found.has(code)) console.warn(`   ⚠ Missing: ${code}`);
   }
 
-  // Step 3: Build TopoJSON with high quantization (1e6 = ~0.1m precision at equator)
+  // Quantization of 1e6 gives a few meters of precision over this extent.
   console.log("🔧 Converting to TopoJSON with shared arcs…");
   const geojson = { type: "FeatureCollection", features: merged };
   let topo = topology({ countries: geojson }, 1e6);
@@ -158,10 +140,9 @@ async function main() {
   topo.arcs.forEach((a) => (topoPts += a.length));
   console.log(`   ${topo.arcs.length} arcs, ${topoPts.toLocaleString()} points (post-topology)`);
 
-  // Step 4: Light simplification — visually lossless at normal web zoom
-  // quantile(topo, p) returns weight below which p fraction of points fall.
-  // Higher p = more points kept = more geographic detail.
-  // p=0.20 gives ~7000 points / ~260KB — very crisp coastlines and borders
+  // Light simplification, visually lossless at normal web zoom.
+  // quantile(topo, p) returns the weight that keeps roughly a fraction p of the
+  // non-endpoint points, so p = 0.20 keeps about a fifth of them.
   topo = presimplify(topo);
   const threshold = quantile(topo, 0.20);
   topo = simplify(topo, threshold);
@@ -170,7 +151,6 @@ async function main() {
   topo.arcs.forEach((a) => (finalPts += a.length));
   console.log(`   ${finalPts.toLocaleString()} points after simplification`);
 
-  // Write
   const json = JSON.stringify(topo);
   const kb = (json.length / 1024).toFixed(1);
   writeFileSync("public/eu27.topo.json", json);

@@ -1,11 +1,5 @@
-// ============================================================================
-// CitationFooter — Reusable ISI citation component
-// ============================================================================
-// Renders a standardized institutional citation block for inclusion
-// on dataset, country, research, and press pages.
-//
-// Server component — no client-side interactivity.
-// ============================================================================
+// ISI citation block shared by several pages.
+// Server component, no client-side interactivity.
 
 const CITATION_TEXT =
   'Drazsky, S., & International Sovereignty Institute. (2026). ' +
@@ -15,11 +9,9 @@ const CITATION_TEXT =
 const DOI_URL = "https://doi.org/10.5281/zenodo.18764170";
 
 interface CitationFooterProps {
-  /** Optional: override the default citation text */
   citation?: string;
-  /** Optional: show/hide the DOI link */
   showDoi?: boolean;
-  /** Optional: compact mode for inline use */
+  /** Renders a single inline paragraph instead of the boxed block */
   compact?: boolean;
 }
 

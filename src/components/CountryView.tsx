@@ -16,10 +16,6 @@ import { formatAxisFull, formatScore } from "@/lib/presentation";
 import { generateStructuralSummary } from "@/lib/summary";
 import type { CountryDetail, ISIComposite } from "@/lib/types";
 
-// ═══════════════════════════════════════════════════════════════════════
-// Types
-// ═══════════════════════════════════════════════════════════════════════
-
 type ViewMode = "baseline" | "scenario";
 
 interface CountryViewProps {
@@ -33,10 +29,6 @@ interface CountryViewProps {
   compositeMean: number | null;
 }
 
-// ═══════════════════════════════════════════════════════════════════════
-// Component
-// ═══════════════════════════════════════════════════════════════════════
-
 export function CountryView({
   country,
   isi,
@@ -48,7 +40,7 @@ export function CountryView({
 }: CountryViewProps) {
   const [mode, setMode] = useState<ViewMode>("baseline");
 
-  // Auto-activate simulation mode if URL has #simulation hash (also support legacy #scenario)
+  // A #simulation link (or the legacy #scenario) opens in simulation mode
   useEffect(() => {
     if (typeof window !== "undefined") {
       const hash = window.location.hash;
@@ -58,7 +50,6 @@ export function CountryView({
     }
   }, []);
 
-  // ── Derived data ──
   const scoredAxes = country.axes
     .filter((a) => a.score !== null)
     .sort((a, b) => (a.score ?? 0) - (b.score ?? 0));
@@ -82,7 +73,6 @@ export function CountryView({
 
   return (
     <>
-      {/* ── Country Header ── */}
       <section className="mt-6">
         <div className="flex flex-wrap items-baseline gap-2 sm:gap-3">
           <h1
@@ -101,7 +91,6 @@ export function CountryView({
         </p>
       </section>
 
-      {/* ── Mode Toggle (Segmented Control) ── */}
       <nav className="mt-5" aria-label="View mode">
         <div className="inline-flex items-center gap-2.5">
           <span className="text-[11px] font-medium uppercase tracking-[0.12em] text-text-quaternary">
@@ -140,12 +129,8 @@ export function CountryView({
         </div>
       </nav>
 
-      {/* ═══════════════════════════════════════════════════════════════ */}
-      {/* BASELINE VIEW                                                  */}
-      {/* ═══════════════════════════════════════════════════════════════ */}
       {mode === "baseline" && (
         <>
-          {/* Composite KPI Row */}
           <section className="mt-8">
             <h2 className="text-[10px] font-medium uppercase tracking-[0.14em] text-text-quaternary">
               Composite Score
@@ -191,7 +176,6 @@ export function CountryView({
             )}
           </section>
 
-          {/* Distribution */}
           {allScores.length > 0 && country.isi_composite !== null && (
             <section className="mt-8">
               <h2 className="text-[10px] font-medium uppercase tracking-[0.14em] text-text-quaternary">
@@ -213,7 +197,6 @@ export function CountryView({
             </section>
           )}
 
-          {/* Radar + Deviation */}
           <section className="mt-6 grid gap-4 sm:gap-5 lg:grid-cols-[3fr_2fr]">
             <div className="relative flex flex-col rounded-md border border-border-primary px-4 py-4 sm:px-5 sm:py-5">
               <h2 className="text-[10px] font-medium uppercase tracking-[0.12em] text-text-quaternary">
@@ -240,7 +223,6 @@ export function CountryView({
             </div>
           </section>
 
-          {/* Structural Summary */}
           {(() => {
             const summary = generateStructuralSummary(country, compositeMean, allScores);
             if (!summary) return null;
@@ -256,7 +238,6 @@ export function CountryView({
             );
           })()}
 
-          {/* Strengths & Vulnerabilities */}
           {scoredAxes.length >= 2 && (
             <section className="mt-6 grid gap-3 md:grid-cols-2">
               <div className="border-l-2 border-l-deviation-negative rounded-md border border-border-primary p-4">
@@ -304,9 +285,6 @@ export function CountryView({
         </>
       )}
 
-      {/* ═══════════════════════════════════════════════════════════════ */}
-      {/* SIMULATION VIEW                                                */}
-      {/* ═══════════════════════════════════════════════════════════════ */}
       {mode === "scenario" && (
         <Suspense fallback={
           <div className="mt-8 space-y-3">

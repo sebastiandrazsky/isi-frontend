@@ -1,9 +1,5 @@
-// ============================================================================
-// ISI Frontend — Scenario Validation (zero external dependencies)
-// ============================================================================
-// Pre-flight validator for the client. No Zod. No heavy imports.
-// Keeps the client bundle minimal and production-safe.
-// ============================================================================
+// Client-side pre-flight check for scenario requests. Deliberately has no
+// external dependencies (no Zod) to keep the client bundle small.
 
 import { ALL_AXIS_SLUGS, type AxisSlug } from "./axisRegistry";
 
@@ -25,8 +21,6 @@ const EU27_CODES = new Set([
   "NL", "PL", "PT", "RO", "SE", "SI", "SK",
 ]);
 
-// ── Types ───────────────────────────────────────────────────────────
-
 export interface ScenarioPayload {
   country: string;
   adjustments: Record<string, number>;
@@ -43,8 +37,6 @@ export interface ValidationSuccess {
 }
 
 export type ValidationResult = ValidationSuccess | ValidationFailure;
-
-// ── Payload Builder ─────────────────────────────────────────────────
 
 export function buildScenarioPayload(
   countryCode: string,
@@ -67,8 +59,6 @@ export function buildScenarioPayload(
     adjustments,
   };
 }
-
-// ── Pre-flight Validator ────────────────────────────────────────────
 
 export function validateScenarioInput(
   countryCode: string,

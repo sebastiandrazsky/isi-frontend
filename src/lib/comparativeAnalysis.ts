@@ -1,10 +1,6 @@
-// ============================================================================
-// ISI Frontend — Comparative Structural Analysis Engine
-// ============================================================================
-// Pure deterministic computations for bilateral country comparison.
-// No side effects. No API calls. No state.
-// All metrics derived client-side from ISI composite data.
-// ============================================================================
+// Pairwise country comparison metrics, computed client-side from ISI
+// composite data. Everything here is pure except the timestamp that
+// buildExportSnapshot adds.
 
 import {
   ALL_AXIS_SLUGS,
@@ -13,8 +9,6 @@ import {
 } from "./axisRegistry";
 import { formatAxisShort, formatScore, formatDelta } from "./presentation";
 import type { ISICompositeCountry } from "./types";
-
-// ─── Types ──────────────────────────────────────────────────────────
 
 export interface AxisComparison {
   slug: AxisSlug;
@@ -53,27 +47,20 @@ export interface StructuralDiagnostic {
   structuralDistance: number;
   /** Normalized distance (0–1 scale relative to theoretical max) */
   normalizedDistance: number;
-  /** Qualitative divergence label */
   divergenceLevel: DivergenceLevel;
   /** Axis with largest absolute gap */
   dominantDivergenceAxis: AxisSlug | null;
   /** Largest absolute axis gap value */
   dominantDivergenceMagnitude: number;
-  /** Whether divergence is concentrated in one axis */
+  /** True when the dominant axis carries more than 40% of total divergence */
   divergenceConcentrated: boolean;
   /** Top divergence axis's share of total divergence */
   dominantAxisDivergenceShare: number;
-  /** Vulnerability symmetry classification */
   symmetry: VulnerabilitySymmetry;
-  /** Structural profile for country A */
   profileA: StructuralProfile;
-  /** Structural profile for country B */
   profileB: StructuralProfile;
-  /** Per-axis comparison data */
   axes: AxisComparison[];
 }
-
-// ─── Axis Score Extraction ──────────────────────────────────────────
 
 function getAxisScore(c: ISICompositeCountry, slug: AxisSlug): number | null {
   const field = AXIS_FIELD_MAP[slug];
@@ -89,11 +76,9 @@ function getAxisScores(c: ISICompositeCountry): Record<AxisSlug, number | null> 
   return result;
 }
 
-// ─── EU Percentiles ─────────────────────────────────────────────────
-
 /**
- * Compute percentile rank (0–100) for each axis across all EU countries.
- * Percentile = % of countries with a LOWER score (less concentrated).
+ * Percentile rank (0 to 100) per axis: the share of countries with a lower,
+ * less concentrated score.
  */
 export function computeAxisPercentiles(
   country: ISICompositeCountry,
@@ -119,9 +104,6 @@ export function computeAxisPercentiles(
   return result;
 }
 
-/**
- * Compute composite percentile rank.
- */
 export function computeCompositePercentile(
   score: number | null,
   allCountries: ISICompositeCountry[],
@@ -135,13 +117,7 @@ export function computeCompositePercentile(
   return Math.round((below / allScores.length) * 100);
 }
 
-// ─── Contribution Share ─────────────────────────────────────────────
-
-/**
- * Compute each axis's contribution share to composite.
- * Share = axis_score / sum_of_all_axis_scores.
- * This is the structural weight of each dimension in the overall profile.
- */
+/** Each axis score as a share of the sum of the country's axis scores. */
 function computeContributionShares(
   c: ISICompositeCountry,
 ): Record<AxisSlug, number | null> {
@@ -155,8 +131,6 @@ function computeContributionShares(
   }
   return result;
 }
-
-// ─── Structural Profile Classification ──────────────────────────────
 
 function classifyStructuralProfile(c: ISICompositeCountry): StructuralProfile {
   const scores = getAxisScores(c);
@@ -172,15 +146,13 @@ function classifyStructuralProfile(c: ISICompositeCountry): StructuralProfile {
   const mean = entries.reduce((a, b) => a + b.score, 0) / entries.length;
   const variance = entries.reduce((a, b) => a + (b.score - mean) ** 2, 0) / entries.length;
   const stdDev = Math.sqrt(variance);
-  // Balanced low: all axes below 0.15 (unconcentrated threshold)
+  // 0.15 is the unconcentrated threshold.
   if (entries.every((e) => e.score < 0.15)) return "balanced-low";
 
-  // Single-axis vulnerability: top axis ≥ 0.50 and dominates by 2x over second
   if (top.score >= 0.50 && top.score >= second.score * 2) {
     return "single-axis-vulnerability";
   }
 
-  // Dominant axis: top axis is more than 1.5 stdDev above mean
   if (stdDev > 0.01 && top.score > mean + 1.5 * stdDev) {
     const domainMap: Record<AxisSlug, StructuralProfile> = {
       defense: "defense-dominant",
@@ -193,7 +165,7 @@ function classifyStructuralProfile(c: ISICompositeCountry): StructuralProfile {
     return domainMap[top.slug] ?? "multi-axis-moderate";
   }
 
-  // Multi-axis moderate: composite ≥ 0.15 with relatively even spread
+  // Some axis is at or above 0.15 and none dominates.
   return "multi-axis-moderate";
 }
 
@@ -213,8 +185,6 @@ export function profileLabel(p: StructuralProfile): string {
   return PROFILE_LABELS[p];
 }
 
-// ─── Vulnerability Symmetry ─────────────────────────────────────────
-
 function classifySymmetry(
   scoresA: Record<AxisSlug, number | null>,
   scoresB: Record<AxisSlug, number | null>,
@@ -227,7 +197,6 @@ function classifySymmetry(
   }
   if (pairs.length < 2) return "symmetric";
 
-  // Count axes where both are high (>0.25), both are low (<0.15), or divergent
   let bothHigh = 0;
   let bothLow = 0;
   let complementary = 0;
@@ -243,10 +212,8 @@ function classifySymmetry(
     else if ((aHigh && bLow) || (aLow && bHigh)) complementary++;
   }
 
-  // Complementary: at least 2 axes where one is high and the other is low
   if (complementary >= 2) return "complementary";
 
-  // Symmetric: most axes have similar exposure levels
   const symmetric = bothHigh + bothLow;
   if (symmetric >= pairs.length * 0.6) return "symmetric";
 
@@ -276,10 +243,8 @@ export function symmetryDescription(s: VulnerabilitySymmetry): string {
   return SYMMETRY_DESCRIPTIONS[s];
 }
 
-// ─── Divergence Level ───────────────────────────────────────────────
-
 function classifyDivergence(normalizedDistance: number): DivergenceLevel {
-  // Normalized 0–1. Thresholds calibrated to 6-axis HHI comparison.
+  // Input is 0 to 1. Thresholds are calibrated to a six-axis HHI comparison.
   if (normalizedDistance < 0.15) return "low";
   if (normalizedDistance < 0.35) return "moderate";
   return "high";
@@ -295,12 +260,7 @@ export function divergenceLabel(d: DivergenceLevel): string {
   return DIVERGENCE_LABELS[d];
 }
 
-// ─── Main Diagnostic Function ───────────────────────────────────────
-
-/**
- * Compute complete structural diagnostic for two countries.
- * All metrics are deterministic and derived from ISI composite data.
- */
+/** allCountries is the cohort used for percentile ranks. */
 export function computeStructuralDiagnostic(
   countryA: ISICompositeCountry,
   countryB: ISICompositeCountry,
@@ -313,7 +273,6 @@ export function computeStructuralDiagnostic(
   const sharesA = computeContributionShares(countryA);
   const sharesB = computeContributionShares(countryB);
 
-  // Build per-axis comparison
   const axes: AxisComparison[] = ALL_AXIS_SLUGS.map((slug) => {
     const sA = scoresA[slug];
     const sB = scoresB[slug];
@@ -341,14 +300,12 @@ export function computeStructuralDiagnostic(
     };
   });
 
-  // Structural distance = sum of absolute axis deltas
   const totalAbsDelta = axes.reduce((sum, a) => sum + a.absDelta, 0);
 
-  // Theoretical max: 6 axes × 1.0 max delta = 6.0
+  // HHI is at most 1, so the largest possible gap is 1 per axis.
   const theoreticalMax = ALL_AXIS_SLUGS.length * 1.0;
   const normalizedDistance = theoreticalMax > 0 ? totalAbsDelta / theoreticalMax : 0;
 
-  // Dominant divergence axis
   const sorted = [...axes].sort((a, b) => b.absDelta - a.absDelta);
   const dominant = sorted[0];
   const dominantAxisDivergenceShare =
@@ -369,8 +326,6 @@ export function computeStructuralDiagnostic(
     axes,
   };
 }
-
-// ─── Export Snapshot ─────────────────────────────────────────────────
 
 export interface ComparisonExportSnapshot {
   generated: string;

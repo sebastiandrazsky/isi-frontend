@@ -59,7 +59,6 @@ export default function TransparencyPage() {
 
         <div className="mt-12 max-w-3xl space-y-12 pb-20">
 
-          {/* 1. Data Sources & Provenance */}
           <section className="space-y-4">
             <h2 className="font-serif text-[20px] font-semibold text-text-secondary">
               1. Data Sources &amp; Provenance
@@ -119,7 +118,6 @@ export default function TransparencyPage() {
             </p>
           </section>
 
-          {/* 2. Versioning Policy */}
           <section className="space-y-4">
             <h2 className="font-serif text-[20px] font-semibold text-text-secondary">
               2. Versioning Policy
@@ -152,7 +150,6 @@ export default function TransparencyPage() {
             </div>
           </section>
 
-          {/* 3. Revision & Correction Procedures */}
           <section className="space-y-4">
             <h2 className="font-serif text-[20px] font-semibold text-text-secondary">
               3. Revision &amp; Correction Procedures
@@ -181,7 +178,6 @@ export default function TransparencyPage() {
             </ul>
           </section>
 
-          {/* 4. Known Limitations */}
           <section className="space-y-4">
             <h2 className="font-serif text-[20px] font-semibold text-text-secondary">
               4. Known Limitations
@@ -228,7 +224,6 @@ export default function TransparencyPage() {
             </div>
           </section>
 
-          {/* 5. Frontend Architecture */}
           <section className="rounded-md border border-border-primary bg-surface-tertiary p-6">
             <h2 className="font-serif text-[20px] font-semibold text-text-secondary">
               5. Frontend Architecture Disclosure
@@ -242,7 +237,6 @@ export default function TransparencyPage() {
             </p>
           </section>
 
-          {/* 6. Data Access */}
           <section className="space-y-4">
             <h2 className="font-serif text-[20px] font-semibold text-text-secondary">
               6. Data Access &amp; Export

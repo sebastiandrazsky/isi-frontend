@@ -53,7 +53,6 @@ export default async function ExecutiveOverviewPage() {
     };
   }
 
-  // Derived statistics
   const compositeScores = isi ? extractCompositeScores(isi.countries) : [];
   const median = compositeScores.length > 0 ? computeMedian(compositeScores) : null;
   const stdDev = compositeScores.length > 0 ? computeStdDev(compositeScores) : null;
@@ -64,7 +63,6 @@ export default async function ExecutiveOverviewPage() {
       ? isi.statistics.max - isi.statistics.min
       : null;
 
-  // Distribution buckets
   const distribution = isi
     ? {
         highly: isi.countries.filter(
@@ -91,12 +89,8 @@ export default async function ExecutiveOverviewPage() {
           __html: JSON.stringify(generateBreadcrumbJsonLd([])),
         }}
       />
-      {/* ══════════════════════════════════════════════════════
-          HERO — Full-bleed, institutional authority
-         ══════════════════════════════════════════════════════ */}
       <section className="bg-navy-900">
         <div className="mx-auto flex max-w-[1400px] flex-col items-center gap-6 px-4 py-8 sm:gap-10 sm:px-6 sm:py-14 lg:flex-row lg:items-center lg:gap-16 lg:px-16 lg:py-20">
-          {/* Left column — text */}
           <div className="min-w-0 flex-1 text-center lg:text-left">
             <h1
               className="font-serif font-bold leading-[1.15] tracking-tight text-white"
@@ -136,7 +130,6 @@ export default async function ExecutiveOverviewPage() {
             </div>
           </div>
 
-          {/* Right column — sovereignty decomposition matrix */}
           {isi && (
             <div className="w-full max-w-full shrink-0 sm:max-w-[360px]">
               <SovereigntyMatrix countries={isi.countries} />
@@ -145,12 +138,8 @@ export default async function ExecutiveOverviewPage() {
         </div>
       </section>
 
-      {/* ══════════════════════════════════════════════════════
-          ANALYTICAL CORE — Constrained width
-         ══════════════════════════════════════════════════════ */}
       <div className="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-16">
 
-        {/* ── Errors ───────────────────────────────────────── */}
         {(isiError || axesError) && (
           <div className="mt-10 space-y-4 sm:mt-16">
             {isiError && (
@@ -172,7 +161,6 @@ export default async function ExecutiveOverviewPage() {
           </div>
         )}
 
-        {/* ── Section 1: EU Choropleth Map ─────────────── */}
         {isi && (
           <section id="map" className="fade-in mt-10 scroll-mt-8 sm:mt-14">
             <div className="flex items-baseline justify-between gap-4">
@@ -198,7 +186,6 @@ export default async function ExecutiveOverviewPage() {
           </section>
         )}
 
-        {/* ── Section 2: Structural Outliers ───────────────── */}
         {isi && (
           <section className="fade-in mt-14">
             <OutliersPanel
@@ -208,7 +195,6 @@ export default async function ExecutiveOverviewPage() {
           </section>
         )}
 
-        {/* ── Section 3: Composite Statistics KPIs ─────────── */}
         {isi && (
           <section className="fade-in mt-14">
             <h2 className="text-[10px] font-medium uppercase tracking-[0.14em] text-text-quaternary">
@@ -250,7 +236,6 @@ export default async function ExecutiveOverviewPage() {
           </section>
         )}
 
-        {/* ── Section 4: Distribution Histogram ──────────── */}
         {isi && distribution && (
           <section className="fade-in mt-14 content-auto">
             <h2 className="font-serif text-[22px] font-semibold tracking-tight text-text-primary sm:text-[26px]">
@@ -268,7 +253,6 @@ export default async function ExecutiveOverviewPage() {
                 binCount={20}
                 height={260}
               />
-              {/* Classification counts */}
               <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
                 {(
                   [
@@ -311,7 +295,6 @@ export default async function ExecutiveOverviewPage() {
           </section>
         )}
 
-        {/* ── Section 5: Interpretation Guide ──────────────── */}
         <section className="fade-in mt-12">
           <h3 className="text-[10px] font-medium uppercase tracking-[0.14em] text-text-quaternary">
             Reading the Index
@@ -344,7 +327,6 @@ export default async function ExecutiveOverviewPage() {
           </div>
         </section>
 
-        {/* ── Section 6: Country Rankings (interactive) ───── */}
         {isi && axes && (
           <section className="fade-in mt-14 content-auto">
             <h2 className="font-serif text-[22px] font-semibold tracking-tight text-text-primary sm:text-[26px]">
@@ -363,7 +345,6 @@ export default async function ExecutiveOverviewPage() {
           </section>
         )}
 
-        {/* ── Section 7: Axis Registry ───────────────── */}
         {axes && (
           <section className="fade-in mt-14 content-auto">
             <h2 className="font-serif text-[22px] font-semibold tracking-tight text-text-primary sm:text-[26px]">
@@ -383,7 +364,6 @@ export default async function ExecutiveOverviewPage() {
           </section>
         )}
 
-        {/* ── Section 8: Publications ──────────────────────── */}
         <section className="fade-in mt-14 content-auto">
           <h2 className="font-serif text-[22px] font-semibold tracking-tight text-text-primary sm:text-[26px]">
             Research &amp; Publications
@@ -442,7 +422,6 @@ export default async function ExecutiveOverviewPage() {
           </div>
         </section>
 
-        {/* ── Section 9: Scope & Limitations ──────────────── */}
         <section className="mt-10 mb-12 border-l-2 border-l-border-secondary py-4 pl-4 pr-2 sm:mt-14 sm:mb-16 sm:pl-5 sm:pr-6">
           <h3 className="text-[10px] font-medium uppercase tracking-[0.14em] text-text-quaternary">
             Scope &amp; Limitations

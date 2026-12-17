@@ -7,11 +7,6 @@ import { classificationLabel } from "@/lib/format";
 import { normalizeAxisKey } from "@/lib/axisRegistry";
 import { formatAxisLabel } from "@/lib/presentation";
 
-// ═══════════════════════════════════════════════════════════════════════
-// TrendChart — SVG time-series chart for historical ISI scores
-// No external charting library required.
-// ═══════════════════════════════════════════════════════════════════════
-
 interface TrendChartProps {
   history: CountryHistory;
 }
@@ -43,13 +38,11 @@ export function TrendChart({ history }: TrendChartProps) {
 
   const years = history.years;
 
-  // Derive all axis slugs from first year
   const axisSlugs = useMemo(() => {
     if (years.length === 0) return [];
     return Object.keys(years[0].axes).map((k) => normalizeAxisKey(k) ?? k);
   }, [years]);
 
-  // Scales
   const xScale = years.length <= 1
     ? () => PLOT_W / 2
     : (i: number) => (i / (years.length - 1)) * PLOT_W;
@@ -71,7 +64,6 @@ export function TrendChart({ history }: TrendChartProps) {
   const yRange = yMax - yMin || 0.1;
   const yScale = (v: number) => PLOT_H - ((v - yMin) / yRange) * PLOT_H;
 
-  // Build line path
   function linePath(values: (number | null)[]): string {
     const pts = values
       .map((v, i) => (v !== null ? { x: xScale(i), y: yScale(v) } : null))
@@ -82,7 +74,6 @@ export function TrendChart({ history }: TrendChartProps) {
 
   const compositePath = linePath(years.map((y) => y.composite));
 
-  // Current hovered year data
   const hoveredYear: CountryHistoryYear | null =
     hovered !== null ? years[hovered] ?? null : null;
 
@@ -118,7 +109,6 @@ export function TrendChart({ history }: TrendChartProps) {
         aria-label={`Trend chart showing ISI composite score over ${years.length} releases`}
       >
         <g transform={`translate(${PAD.left}, ${PAD.top})`}>
-          {/* Y axis grid lines */}
           {[0, 0.25, 0.5, 0.75, 1].map((tick) => {
             const y = yScale(yMin + tick * yRange);
             const val = yMin + tick * yRange;
@@ -143,7 +133,6 @@ export function TrendChart({ history }: TrendChartProps) {
             );
           })}
 
-          {/* Axis trend lines */}
           {showAxes && axisSlugs.map((slug) => {
             const rawKeys = Object.keys(years[0].axes);
             const rawKey = rawKeys.find((k) => (normalizeAxisKey(k) ?? k) === slug) ?? slug;
@@ -162,7 +151,6 @@ export function TrendChart({ history }: TrendChartProps) {
             );
           })}
 
-          {/* Composite trend line */}
           <path
             d={compositePath}
             fill="none"
@@ -171,7 +159,6 @@ export function TrendChart({ history }: TrendChartProps) {
             strokeLinejoin="round"
           />
 
-          {/* Data points */}
           {years.map((y, i) => (
             <g key={y.year}>
               <circle
@@ -182,7 +169,7 @@ export function TrendChart({ history }: TrendChartProps) {
                 strokeWidth={2}
                 stroke="var(--color-surface-primary)"
               />
-              {/* Hover target */}
+              {/* Invisible full-height hit area, wider than the dot */}
               <rect
                 x={xScale(i) - 20}
                 y={0}
@@ -196,7 +183,6 @@ export function TrendChart({ history }: TrendChartProps) {
             </g>
           ))}
 
-          {/* X axis labels */}
           {years.map((y, i) => (
             <text
               key={y.year}
@@ -210,7 +196,6 @@ export function TrendChart({ history }: TrendChartProps) {
             </text>
           ))}
 
-          {/* Hover tooltip line */}
           {hovered !== null && (
             <line
               x1={xScale(hovered)}
@@ -225,7 +210,6 @@ export function TrendChart({ history }: TrendChartProps) {
         </g>
       </svg>
 
-      {/* Hover detail card */}
       {hoveredYear && (
         <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 rounded border border-border-primary bg-surface-tertiary px-3 py-2 text-[11px]">
           <span className="font-mono font-medium text-text-primary">
@@ -248,7 +232,6 @@ export function TrendChart({ history }: TrendChartProps) {
         </div>
       )}
 
-      {/* Axis legend (when visible) */}
       {showAxes && (
         <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[10px] text-text-quaternary">
           {axisSlugs.map((slug) => (

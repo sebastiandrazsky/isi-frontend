@@ -5,8 +5,6 @@ import type { ISICompositeCountry } from "@/lib/types";
 import { computeVarianceDecomposition } from "@/lib/varianceDecomposition";
 import { formatAxisShort, formatScore } from "@/lib/presentation";
 
-// ─── Axis Colors ────────────────────────────────────────────────────
-
 const AXIS_COLOR_VARS: Record<string, string> = {
   financial: "--color-axis-financial",
   energy: "--color-axis-energy",
@@ -16,13 +14,9 @@ const AXIS_COLOR_VARS: Record<string, string> = {
   logistics: "--color-axis-logistics",
 };
 
-// ─── Props ──────────────────────────────────────────────────────────
-
 interface VarianceDecompositionProps {
   countries: ISICompositeCountry[];
 }
-
-// ─── Component ──────────────────────────────────────────────────────
 
 export function VarianceDecomposition({ countries }: VarianceDecompositionProps) {
   const entries = useMemo(
@@ -30,14 +24,12 @@ export function VarianceDecomposition({ countries }: VarianceDecompositionProps)
     [countries],
   );
 
-  // Top two axes combined share
   const topTwoShare = entries.length >= 2
     ? entries[0].share + entries[1].share
     : 0;
 
   return (
     <div className="space-y-6">
-      {/* ── Headline finding ── */}
       <div className="rounded-md border border-border-primary bg-surface-tertiary px-5 py-4">
         <p className="text-[13px] leading-relaxed text-text-tertiary">
           <span className="font-semibold text-text-secondary">
@@ -52,7 +44,6 @@ export function VarianceDecomposition({ countries }: VarianceDecompositionProps)
         </p>
       </div>
 
-      {/* ── Horizontal bar chart ── */}
       <div className="space-y-3" role="img" aria-label="Variance contribution by axis">
         {entries.map((entry) => {
           const pct = entry.share * 100;
@@ -80,7 +71,6 @@ export function VarianceDecomposition({ countries }: VarianceDecompositionProps)
         })}
       </div>
 
-      {/* ── Statistics table ── */}
       <div className="overflow-x-auto">
         <table className="min-w-full text-[13px]">
           <thead>

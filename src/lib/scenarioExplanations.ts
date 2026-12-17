@@ -1,31 +1,16 @@
-// ============================================================================
-// ISI Frontend — Scenario Preset Explanations
-// ============================================================================
-// Structured analytical explanations for each scenario preset.
-// Used by ScenarioLaboratory and the scenario documentation page.
-//
-// Each explanation provides the geopolitical context, parameter shifts,
-// expected axis impacts, and potential ranking implications.
-// ============================================================================
+// Context, expected axis effects and ranking notes for structural scenarios.
+// ScenarioLaboratory looks these up by preset id.
 
 import type { AxisSlug } from "./axisRegistry";
 
 export interface ScenarioExplanation {
-  /** Preset identifier (matches STRUCTURAL_PRESETS in ScenarioLaboratory) */
   id: string;
-  /** Display title */
   title: string;
-  /** Geopolitical context — why this scenario matters */
   context: string;
-  /** What parameter shifts this preset applies */
   parameterDescription: string;
-  /** Expected structural impacts */
   impacts: string[];
-  /** Which axes are affected and in which direction */
   axisEffects: { axis: AxisSlug; direction: "increase" | "decrease"; magnitude: string }[];
-  /** Potential ranking implications */
   rankingNote: string;
-  /** Real-world reference events */
   referenceEvents: string[];
 }
 
@@ -167,10 +152,6 @@ export const SCENARIO_EXPLANATIONS: ScenarioExplanation[] = [
   },
 ];
 
-/**
- * Get the explanation for a given preset ID.
- * Returns null if the preset is not found.
- */
 export function getScenarioExplanation(
   presetId: string,
 ): ScenarioExplanation | null {

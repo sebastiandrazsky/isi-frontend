@@ -3,11 +3,6 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-// ═══════════════════════════════════════════════════════════════════════
-// MobileBottomNav — sticky bottom tab bar for mobile
-// Hidden on sm+ (tablet/desktop). Safe-area aware.
-// ═══════════════════════════════════════════════════════════════════════
-
 const NAV_ITEMS = [
   {
     href: "/",

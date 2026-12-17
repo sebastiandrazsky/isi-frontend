@@ -20,7 +20,7 @@ export const metadata: Metadata = {
   },
 };
 
-/** Static dataset release entries (independent of backend methodology versions) */
+/** Hardcoded dataset releases, tracked separately from the backend's methodology versions */
 const DATASET_RELEASES = [
   {
     version: "1.0.0",
@@ -60,7 +60,6 @@ export default async function ReleasesPage() {
       />
 
       <main className="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-16">
-        {/* ── Header ── */}
         <div className="max-w-3xl pt-10">
           <Link
             href="/"
@@ -78,7 +77,6 @@ export default async function ReleasesPage() {
           </p>
         </div>
 
-        {/* ── Dataset Releases ── */}
         <section className="mt-12">
           <h2 className="font-serif text-[22px] font-semibold tracking-tight text-text-primary sm:text-[26px]">
             Dataset Releases
@@ -154,7 +152,6 @@ export default async function ReleasesPage() {
           </div>
         </section>
 
-        {/* ── Methodology Versions (from backend) ── */}
         <section className="mt-12">
           <h2 className="font-serif text-[22px] font-semibold tracking-tight text-text-primary sm:text-[26px]">
             Methodology Versions
@@ -221,7 +218,6 @@ export default async function ReleasesPage() {
           )}
         </section>
 
-        {/* ── Schema Documentation ── */}
         <section className="mt-12">
           <h2 className="font-serif text-[22px] font-semibold tracking-tight text-text-primary sm:text-[26px]">
             Schema &amp; API Stability
@@ -250,7 +246,6 @@ export default async function ReleasesPage() {
           </div>
         </section>
 
-        {/* ── Citation ── */}
         <div className="mt-12 pb-20">
           <CitationFooter compact />
         </div>
