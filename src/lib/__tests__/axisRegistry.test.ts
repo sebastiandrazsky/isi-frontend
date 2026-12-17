@@ -1,10 +1,3 @@
-// ============================================================================
-// Unit Tests — Axis Registry (Single Source of Truth)
-// ============================================================================
-// The axis registry is the canonical naming authority.
-// These tests verify slug resolution, key normalization, and label generation.
-// ============================================================================
-
 import { describe, it, expect } from "vitest";
 import {
   ALL_AXIS_SLUGS,
@@ -16,8 +9,6 @@ import {
   normalizeAxisKey,
   getAxisShortName,
 } from "../axisRegistry";
-
-// ─── Registry Constants ─────────────────────────────────────────────
 
 describe("registry constants", () => {
   it("ALL_AXIS_SLUGS contains exactly 6 axes", () => {
@@ -44,8 +35,6 @@ describe("registry constants", () => {
   });
 });
 
-// ─── normalizeAxisKey ───────────────────────────────────────────────
-
 describe("normalizeAxisKey", () => {
   it("resolves canonical slugs", () => {
     expect(normalizeAxisKey("financial")).toBe("financial");
@@ -71,12 +60,9 @@ describe("normalizeAxisKey", () => {
   });
 
   it("handles keys with partial suffixes stripped", () => {
-    // Fuzzy stripping: _external_supplier_concentration suffix removed
     expect(normalizeAxisKey("financial_external_supplier_concentration")).toBe("financial");
   });
 });
-
-// ─── resolveAxisSlug ────────────────────────────────────────────────
 
 describe("resolveAxisSlug", () => {
   it("resolves slugs directly", () => {
@@ -114,8 +100,6 @@ describe("resolveAxisSlug", () => {
   });
 });
 
-// ─── getCanonicalAxisName ───────────────────────────────────────────
-
 describe("getCanonicalAxisName", () => {
   it("returns canonical name from slug", () => {
     expect(getCanonicalAxisName("financial")).toBe("Financial External Supplier Concentration");
@@ -143,8 +127,6 @@ describe("getCanonicalAxisName", () => {
   });
 });
 
-// ─── getAxisShortName ───────────────────────────────────────────────
-
 describe("getAxisShortName", () => {
   it("returns short names from slugs", () => {
     expect(getAxisShortName("financial")).toBe("Financial");
@@ -157,15 +139,12 @@ describe("getAxisShortName", () => {
   });
 });
 
-// ─── assertCanonicalLabel ───────────────────────────────────────────
-
 describe("assertCanonicalLabel", () => {
-  // These tests run in test environment (not development), so assertCanonicalLabel
-  // is a no-op. We test the logic by checking canonical names don't violate rules.
+  // assertCanonicalLabel is a no-op outside development, so these tests
+  // check the canonical names against its rules directly.
 
   it("canonical names pass validation (no forbidden patterns)", () => {
     for (const name of Object.values(AXIS_CANONICAL_NAMES)) {
-      // "External Supplier Concentration" should NOT trigger the guard
       expect(name).not.toMatch(/\bDependency\b/i);
       expect(name).not.toMatch(/\bSovereignty\b/i);
     }

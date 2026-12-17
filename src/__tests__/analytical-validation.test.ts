@@ -1,22 +1,3 @@
-// ============================================================================
-// ISI Analytical Validation Tests
-// ============================================================================
-// Deterministic unit tests for core analytical functions.
-// These ensure the ISI platform produces reproducible, correct outputs.
-//
-// Coverage:
-//   1. Score classification (HHI band boundaries)
-//   2. Rank computation
-//   3. Percentile computation
-//   4. Standard deviation & median
-//   5. Axis variance
-//   6. Country brief generation
-//   7. Variance decomposition
-//   8. Scenario validation
-//   9. Source traceability
-//  10. Scenario explanation lookup
-// ============================================================================
-
 import { describe, it, expect } from "vitest";
 import {
   classifyScore,
@@ -34,8 +15,6 @@ import { validateScenarioInput } from "@/lib/scenarioValidation";
 import { getAxisSources } from "@/lib/axisSources";
 import { getScenarioExplanation, SCENARIO_EXPLANATIONS } from "@/lib/scenarioExplanations";
 import type { CountryDetail, ISICompositeCountry } from "@/lib/types";
-
-// ── Test Fixtures ──────────────────────────────────────────────────
 
 function makeCompositeCountry(overrides: Record<string, unknown> = {}): ISICompositeCountry {
   return {
@@ -76,10 +55,6 @@ function makeCountryDetail(overrides: Record<string, unknown> = {}): CountryDeta
   } as CountryDetail;
 }
 
-// ══════════════════════════════════════════════════════════════════════
-// 1. Score Classification
-// ══════════════════════════════════════════════════════════════════════
-
 describe("classifyScore", () => {
   it("classifies ≥ 0.50 as highly concentrated", () => {
     expect(classifyScore(0.50)).toBe("highly_concentrated");
@@ -111,20 +86,14 @@ describe("classifyScore", () => {
   });
 
   it("handles exact boundary values correctly", () => {
-    // Boundaries: 0.15, 0.25, 0.50
     expect(classifyScore(0.15)).toBe("mildly_concentrated");
     expect(classifyScore(0.25)).toBe("moderately_concentrated");
     expect(classifyScore(0.50)).toBe("highly_concentrated");
-    // Just below each boundary
     expect(classifyScore(0.1499)).toBe("unconcentrated");
     expect(classifyScore(0.2499)).toBe("mildly_concentrated");
     expect(classifyScore(0.4999)).toBe("moderately_concentrated");
   });
 });
-
-// ══════════════════════════════════════════════════════════════════════
-// 2. Rank Computation
-// ══════════════════════════════════════════════════════════════════════
 
 describe("computeRank", () => {
   const scores = [0.10, 0.25, 0.40, 0.55, 0.70];
@@ -153,15 +122,11 @@ describe("computeRank", () => {
 
   it("handles identical scores", () => {
     const tied = [0.30, 0.30, 0.50];
-    // First occurrence
+    // Tied scores take the rank of the first one in descending order.
     expect(computeRank(0.30, tied)).toBe(2);
     expect(computeRank(0.50, tied)).toBe(1);
   });
 });
-
-// ══════════════════════════════════════════════════════════════════════
-// 3. Percentile Computation
-// ══════════════════════════════════════════════════════════════════════
 
 describe("computePercentile", () => {
   const scores = [0.10, 0.20, 0.30, 0.40, 0.50];
@@ -182,10 +147,6 @@ describe("computePercentile", () => {
     expect(computePercentile(0.30, [])).toBe(0);
   });
 });
-
-// ══════════════════════════════════════════════════════════════════════
-// 4. Standard Deviation & Median
-// ══════════════════════════════════════════════════════════════════════
 
 describe("computeStdDev", () => {
   it("returns 0 for empty array", () => {
@@ -229,10 +190,6 @@ describe("computeMedian", () => {
   });
 });
 
-// ══════════════════════════════════════════════════════════════════════
-// 5. Axis Variance
-// ══════════════════════════════════════════════════════════════════════
-
 describe("computeAxisVariance", () => {
   it("computes variance for a country with 6 axis scores", () => {
     const country = makeCompositeCountry();
@@ -242,7 +199,6 @@ describe("computeAxisVariance", () => {
   });
 
   it("returns null for country with fewer than minAxes scores", () => {
-    // Only 2 axis fields set, rest null
     const country = makeCompositeCountry({
       axis_1_financial: 0.10,
       axis_2_energy: 0.20,
@@ -273,10 +229,6 @@ describe("computeAxisVariance", () => {
     expect(v1).toBe(v2);
   });
 });
-
-// ══════════════════════════════════════════════════════════════════════
-// 6. Country Brief Generation
-// ══════════════════════════════════════════════════════════════════════
 
 describe("generateCountryBrief", () => {
   const allScores = [0.2000, 0.2500, 0.3000, 0.3500, 0.4000, 0.4500, 0.5000];
@@ -345,10 +297,6 @@ describe("generateCountryBrief", () => {
   });
 });
 
-// ══════════════════════════════════════════════════════════════════════
-// 7. Variance Decomposition
-// ══════════════════════════════════════════════════════════════════════
-
 describe("decomposeVarianceByAxis", () => {
   it("returns one entry per axis", () => {
     const countries = [
@@ -357,7 +305,7 @@ describe("decomposeVarianceByAxis", () => {
       makeCompositeCountry({ country: "IT", axis_4_defense: 0.80 }),
     ];
     const result = decomposeVarianceByAxis(countries);
-    expect(result.length).toBe(6); // 6 axes
+    expect(result.length).toBe(6);
   });
 
   it("shares sum to 1.0", () => {
@@ -396,10 +344,6 @@ describe("decomposeVarianceByAxis", () => {
     expect(JSON.stringify(r1)).toBe(JSON.stringify(r2));
   });
 });
-
-// ══════════════════════════════════════════════════════════════════════
-// 8. Scenario Validation
-// ══════════════════════════════════════════════════════════════════════
 
 describe("validateScenarioInput", () => {
   it("accepts valid EU-27 country code with valid adjustments", () => {
@@ -468,10 +412,6 @@ describe("validateScenarioInput", () => {
   });
 });
 
-// ══════════════════════════════════════════════════════════════════════
-// 9. Source Traceability
-// ══════════════════════════════════════════════════════════════════════
-
 describe("getAxisSources", () => {
   it("returns sources for all 6 axis slugs", () => {
     const slugs = ["financial", "energy", "technology", "defense", "critical_inputs", "logistics"];
@@ -496,10 +436,6 @@ describe("getAxisSources", () => {
     expect(sources).toEqual([]);
   });
 });
-
-// ══════════════════════════════════════════════════════════════════════
-// 10. Scenario Explanation Lookup
-// ══════════════════════════════════════════════════════════════════════
 
 describe("getScenarioExplanation", () => {
   it("returns an explanation for each of the 5 presets", () => {
@@ -539,10 +475,6 @@ describe("getScenarioExplanation", () => {
     }
   });
 });
-
-// ══════════════════════════════════════════════════════════════════════
-// Utility Functions
-// ══════════════════════════════════════════════════════════════════════
 
 describe("extractCompositeScores", () => {
   it("filters out null composites", () => {

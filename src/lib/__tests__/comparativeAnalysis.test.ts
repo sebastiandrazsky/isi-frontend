@@ -1,10 +1,3 @@
-// ============================================================================
-// Unit Tests — Comparative Analysis Engine
-// ============================================================================
-// Tests the bilateral structural diagnostic system.
-// All computations must be deterministic and reproducible from ISI composite data.
-// ============================================================================
-
 import { describe, it, expect } from "vitest";
 import {
   computeAxisPercentiles,
@@ -17,8 +10,6 @@ import {
   buildExportSnapshot,
 } from "../comparativeAnalysis";
 import type { ISICompositeCountry } from "../types";
-
-// ─── Test Fixtures ──────────────────────────────────────────────────
 
 function mockCountry(overrides: Partial<ISICompositeCountry> = {}): ISICompositeCountry {
   return {
@@ -45,8 +36,6 @@ const cohort: ISICompositeCountry[] = [
   mockCountry({ country: "A5", isi_composite: 0.50, axis_4_defense: 0.90 }),
 ];
 
-// ─── computeAxisPercentiles ─────────────────────────────────────────
-
 describe("computeAxisPercentiles", () => {
   it("computes percentile rank for each axis", () => {
     const country = mockCountry({ axis_4_defense: 0.50 });
@@ -68,8 +57,6 @@ describe("computeAxisPercentiles", () => {
   });
 });
 
-// ─── computeCompositePercentile ─────────────────────────────────────
-
 describe("computeCompositePercentile", () => {
   it("computes correct percentile for composite score", () => {
     // 0.30: 2 below (0.10, 0.20) out of 5 = 40%
@@ -89,8 +76,6 @@ describe("computeCompositePercentile", () => {
     expect(computeCompositePercentile(0.50, cohort)).toBe(80);
   });
 });
-
-// ─── computeStructuralDiagnostic ────────────────────────────────────
 
 describe("computeStructuralDiagnostic", () => {
   it("returns zero distance for identical countries", () => {
@@ -145,7 +130,7 @@ describe("computeStructuralDiagnostic", () => {
     const lowB = mockCountry({ country: "YY" });
     expect(computeStructuralDiagnostic(lowA, lowB, cohort).divergenceLevel).toBe("low");
 
-    // High: large separation
+    // High: normalized >= 0.35
     const highA = mockCountry({
       country: "XX",
       axis_1_financial: 0.90,
@@ -229,8 +214,6 @@ describe("computeStructuralDiagnostic", () => {
   });
 });
 
-// ─── Label Functions ────────────────────────────────────────────────
-
 describe("label helpers", () => {
   it("profileLabel returns human-readable profile names", () => {
     expect(profileLabel("defense-dominant")).toBe("Defense-Dominant Concentration");
@@ -255,8 +238,6 @@ describe("label helpers", () => {
     expect(divergenceLabel("high")).toBe("High Structural Divergence");
   });
 });
-
-// ─── Export Snapshot ────────────────────────────────────────────────
 
 describe("buildExportSnapshot", () => {
   it("produces a complete export object", () => {

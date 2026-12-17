@@ -1,9 +1,5 @@
-// ============================================================================
-// Unit Tests — API Client (Error Classification)
-// ============================================================================
-// Tests error classification logic without making actual HTTP requests.
-// The fetch wrappers require env vars and are tested via integration tests.
-// ============================================================================
+// The fetch wrappers need NEXT_PUBLIC_API_URL and a live backend, so only
+// ApiError and error classification are unit tested here.
 
 import { describe, it, expect } from "vitest";
 import { ApiError, classifyFetchError } from "../api";

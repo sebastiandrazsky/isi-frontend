@@ -1,18 +1,8 @@
-// ============================================================================
-// Unit Tests — Scenario Validation
-// ============================================================================
-// Pre-flight validation prevents invalid payloads from reaching the backend.
-// These tests verify boundary conditions, EU-27 whitelist, clamping, and
-// payload construction — all critical for deterministic simulation.
-// ============================================================================
-
 import { describe, it, expect } from "vitest";
 import {
   validateScenarioInput,
   buildScenarioPayload,
 } from "../scenarioValidation";
-
-// ─── validateScenarioInput ──────────────────────────────────────────
 
 describe("validateScenarioInput", () => {
   it("accepts valid EU-27 country with valid adjustments", () => {
@@ -20,7 +10,7 @@ describe("validateScenarioInput", () => {
     expect(result.valid).toBe(true);
     if (result.valid) {
       expect(result.payload.country).toBe("DE");
-      // Payload should contain backend long-form keys
+      // UI slugs map to the backend's long-form keys.
       expect(result.payload.adjustments).toHaveProperty(
         "financial_external_supplier_concentration",
       );
@@ -98,14 +88,11 @@ describe("validateScenarioInput", () => {
     const result = validateScenarioInput("DE", {});
     expect(result.valid).toBe(true);
     if (result.valid) {
-      // All 6 backend keys should be present, all zero
       expect(Object.keys(result.payload.adjustments)).toHaveLength(6);
       expect(Object.values(result.payload.adjustments).every((v) => v === 0)).toBe(true);
     }
   });
 });
-
-// ─── buildScenarioPayload ───────────────────────────────────────────
 
 describe("buildScenarioPayload", () => {
   it("maps UI slugs to backend long-form keys", () => {

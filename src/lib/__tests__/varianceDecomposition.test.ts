@@ -1,7 +1,3 @@
-// ============================================================================
-// Unit Tests — Variance Decomposition
-// ============================================================================
-
 import { describe, it, expect } from "vitest";
 import {
   computeVarianceDecomposition,
@@ -89,7 +85,6 @@ describe("computeVarianceDecomposition", () => {
       mockCountry({ country: "A2" }),
     ];
     const entries = computeVarianceDecomposition(countries);
-    // All axes have same value → all variance ≈ 0
     for (const entry of entries) {
       expect(entry.variance).toBeCloseTo(0, 10);
     }

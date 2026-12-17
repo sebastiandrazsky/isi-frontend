@@ -1,10 +1,3 @@
-// ============================================================================
-// Unit Tests — Format Utilities
-// ============================================================================
-// Tests formatting, statistics, classification, and dynamic axis discovery.
-// All functions must be deterministic and side-effect-free.
-// ============================================================================
-
 import { describe, it, expect } from "vitest";
 import {
   humanizeKey,
@@ -28,8 +21,6 @@ import {
 } from "../format";
 import type { ISICompositeCountry } from "../types";
 
-// ─── Test Fixtures ──────────────────────────────────────────────────
-
 function mockCountry(overrides: Partial<ISICompositeCountry> = {}): ISICompositeCountry {
   return {
     country: "XX",
@@ -47,8 +38,6 @@ function mockCountry(overrides: Partial<ISICompositeCountry> = {}): ISIComposite
   };
 }
 
-// ─── humanizeKey ────────────────────────────────────────────────────
-
 describe("humanizeKey", () => {
   it("converts snake_case to Title Case", () => {
     expect(humanizeKey("fuel_gas_natural")).toBe("Fuel Gas Natural");
@@ -62,8 +51,6 @@ describe("humanizeKey", () => {
   });
 });
 
-// ─── formatScorePercent ─────────────────────────────────────────────
-
 describe("formatScorePercent", () => {
   it("formats score as percentage", () => {
     expect(formatScorePercent(0.5)).toBe("50.0%");
@@ -76,8 +63,6 @@ describe("formatScorePercent", () => {
     expect(formatScorePercent(undefined)).toBe("—");
   });
 });
-
-// ─── Classification ─────────────────────────────────────────────────
 
 describe("classifyScore", () => {
   it("classifies ≥0.50 as highly_concentrated", () => {
@@ -122,8 +107,6 @@ describe("classificationDescription", () => {
     expect(desc).toContain("0.50");
   });
 });
-
-// ─── Statistics ─────────────────────────────────────────────────────
 
 describe("computePercentile", () => {
   it("computes correct percentile rank", () => {
@@ -231,8 +214,6 @@ describe("extractCompositeScores", () => {
   });
 });
 
-// ─── Dynamic Axis Discovery ─────────────────────────────────────────
-
 describe("discoverAxisFieldKeys", () => {
   it("discovers all axis fields from a sample country", () => {
     const country = mockCountry();
@@ -255,8 +236,6 @@ describe("discoverAxisFieldKeys", () => {
     }
   });
 });
-
-// ─── Axis Variance ──────────────────────────────────────────────────
 
 describe("computeAxisVariance", () => {
   it("computes variance across axis scores", () => {
@@ -296,8 +275,6 @@ describe("computeAxisVariance", () => {
   });
 });
 
-// ─── Compact Volume Formatting ──────────────────────────────────────
-
 describe("formatCompactVolume", () => {
   it("formats billions", () => {
     expect(formatCompactVolume(2.5e9)).toBe("2.5B");
@@ -315,8 +292,6 @@ describe("formatCompactVolume", () => {
   });
 });
 
-// ─── Partner Filtering ──────────────────────────────────────────────
-
 describe("isAggregatePartner", () => {
   it("identifies aggregate partner labels", () => {
     expect(isAggregatePartner("TOTAL")).toBe(true);
@@ -331,8 +306,6 @@ describe("isAggregatePartner", () => {
     expect(isAggregatePartner("US")).toBe(false);
   });
 });
-
-// ─── URL / Routing Helpers ──────────────────────────────────────────
 
 describe("URL helpers", () => {
   it("generates lowercase country slugs", () => {

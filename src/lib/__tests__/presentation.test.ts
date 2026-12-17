@@ -1,10 +1,3 @@
-// ============================================================================
-// Unit Tests — Presentation Layer
-// ============================================================================
-// Tests the single source of truth for all display string formatting.
-// Every function in presentation.ts must produce deterministic, reproducible output.
-// ============================================================================
-
 import { describe, it, expect } from "vitest";
 import {
   formatAxisShort,
@@ -18,8 +11,6 @@ import {
   formatVolume,
   formatAxisLabel,
 } from "../presentation";
-
-// ─── formatScore ────────────────────────────────────────────────────
 
 describe("formatScore", () => {
   it("formats a score to exactly 4 decimal places", () => {
@@ -43,8 +34,6 @@ describe("formatScore", () => {
   });
 });
 
-// ─── formatDelta ────────────────────────────────────────────────────
-
 describe("formatDelta", () => {
   it("formats positive deltas with + prefix", () => {
     expect(formatDelta(0.0123)).toBe("+0.0123");
@@ -63,8 +52,6 @@ describe("formatDelta", () => {
     expect(formatDelta(-0.1)).toBe("−0.1000");
   });
 });
-
-// ─── formatEnum ─────────────────────────────────────────────────────
 
 describe("formatEnum", () => {
   it("converts snake_case to Title Case", () => {
@@ -97,8 +84,6 @@ describe("formatEnum", () => {
     expect(formatEnum("45.67")).toBe("45.67");
   });
 });
-
-// ─── formatPercentage ───────────────────────────────────────────────
 
 describe("formatPercentage", () => {
   describe("control mode (default)", () => {
@@ -133,8 +118,6 @@ describe("formatPercentage", () => {
   });
 });
 
-// ─── formatAxisShort ────────────────────────────────────────────────
-
 describe("formatAxisShort", () => {
   it("resolves canonical slugs", () => {
     expect(formatAxisShort("financial")).toBe("Financial");
@@ -159,8 +142,6 @@ describe("formatAxisShort", () => {
   });
 });
 
-// ─── formatAxisFull ─────────────────────────────────────────────────
-
 describe("formatAxisFull", () => {
   it("returns full institutional titles from slugs", () => {
     expect(formatAxisFull("financial")).toBe("Financial External Supplier Concentration");
@@ -174,16 +155,12 @@ describe("formatAxisFull", () => {
   });
 });
 
-// ─── formatAxisLabel ────────────────────────────────────────────────
-
 describe("formatAxisLabel", () => {
   it("is an alias for formatAxisShort", () => {
     expect(formatAxisLabel("financial")).toBe(formatAxisShort("financial"));
     expect(formatAxisLabel("defense")).toBe(formatAxisShort("defense"));
   });
 });
-
-// ─── formatSeverity ─────────────────────────────────────────────────
 
 describe("formatSeverity", () => {
   it("converts severity enums to display strings", () => {
@@ -192,8 +169,6 @@ describe("formatSeverity", () => {
     expect(formatSeverity("LOW")).toBe("Low");
   });
 });
-
-// ─── formatDataset ──────────────────────────────────────────────────
 
 describe("formatDataset", () => {
   it("cleans Eurostat dataset codes", () => {
@@ -213,8 +188,6 @@ describe("formatDataset", () => {
     expect(formatDataset("World Bank WDI")).toBe("World Bank WDI");
   });
 });
-
-// ─── formatVolume ───────────────────────────────────────────────────
 
 describe("formatVolume", () => {
   it("formats billions", () => {

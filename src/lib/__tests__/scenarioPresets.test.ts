@@ -1,7 +1,3 @@
-// ============================================================================
-// Unit Tests — Scenario Presets
-// ============================================================================
-
 import { describe, it, expect } from "vitest";
 import {
   SCENARIO_PRESETS,
@@ -77,7 +73,7 @@ describe("getPresetsByCategory", () => {
   });
 
   it("returns empty array for unused category", () => {
-    // All categories should have at least one preset
+    // Every category has a preset, so there is no unused category to test.
     for (const cat of ["energy", "trade", "security", "technology", "financial"] as const) {
       expect(getPresetsByCategory(cat).length).toBeGreaterThanOrEqual(1);
     }
